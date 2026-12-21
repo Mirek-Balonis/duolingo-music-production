@@ -1,5 +1,9 @@
 # Auswertungstabelle — Duolingo Music Production
 
+## ▶ Prototyp direkt spielen
+**[Hier antippen und spielen — Prototyp im Browser](https://muse.ai/s/electronic-music-production-4ab066b6-ce6wxs0bxyxexlxa/LVT9GL4rdJA0fWlXzEhZ6wLn-ngwas9mcnWMa9kJKG0)**
+Handy quer drehen (Breitbild). 5 Screens: Lernpfad, Sequenzer-Lektion mit Ton, Melodie-Puzzle, Studio-Duell, Fortschritt.
+
 Diese Tabelle liest Mirek. Jede Person und jede AI trägt ihre Auswertung hier als eine Zeile ein
 und legt die volle Auswertung als Datei in `evaluations/` ab (Vorlage: `evaluations/VORLAGE.md`).
 

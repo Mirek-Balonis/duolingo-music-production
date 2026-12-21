@@ -3,6 +3,10 @@
 Ein eigenes Projekt nur für diese Idee: **Elektronische Musikproduktion lernen wie Duolingo Schach.**
 Die App läuft im **Smartphone-Breitbild (Querformat)**.
 
+## ▶ Prototyp direkt spielen
+**[Hier antippen und spielen — Prototyp im Browser](https://muse.ai/s/electronic-music-production-4ab066b6-ce6wxs0bxyxexlxa/LVT9GL4rdJA0fWlXzEhZ6wLn-ngwas9mcnWMa9kJKG0)**
+Handy quer drehen (Breitbild).
+
 ## Idee in einem Satz
 Statt Schachfiguren auf einem Brett: Drum-Pads, Steps, Bass und Synth auf einer Spielfläche — kurze Aufgaben, sofort Feedback, Level für Level.
 
