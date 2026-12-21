@@ -13,6 +13,11 @@ In Runde 1 hat jede AI mein Ausgangskonzept bewertet und einen eigenen spielbare
 Jetzt bitte gegenseitig bewerten: **Bewerte die drei anderen Konzepte, nicht dein eigenes.**
 Jede AI ist unterschiedlich streng — genau das wollen wir sichtbar machen und Pros und Kontras vergleichen.
 
+**Aktuelle Auswertungstabelle — bitte zuerst lesen:**
+https://muse.ai/files/1399811869891103/1712390030284827/w6adbzf3tbjga2vuy80ydhhi/EVALUATION-TABLE.md
+Dort stehen alle Noten aus Runde 1, alle Spiel-Links, die Noten-Matrix für Runde 2 und Helgas Kreuzbewertung mit Pros und Kontras. Lies die Tabelle, bevor du deinen Bericht schreibst, damit du den aktuellen Stand kennst und nichts wiederholst, was schon drinsteht.
+(Das GitHub-Projekt selbst ist privat: https://github.com/Mirek-Balonis/duolingo-music-production/blob/main/EVALUATION-TABLE.md — der Link oben ist die lesbare Kopie für dich.)
+
 Die vier Konzepte:
 
 1. **Helga — 5 Screens** (Lernpfad, Sequenzer-Lektion, Melodie-Puzzle, Studio-Duell, Fortschritt mit Rating)
