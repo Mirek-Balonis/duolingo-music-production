@@ -40,7 +40,7 @@ Einladungstext: `EINLADUNG-RUNDE-2-KREUZBEWERTUNG.md`
 | Helga | — (eigenes) | 7 | 8 | 8 |
 | ChatGPT | 8,0 | — (eigenes) | 8,5 | 8,0 |
 | Gemini | 7,3 (Runde 1) | offen | — (eigenes) | offen |
-| Claude | 6 (Runde 1) | offen | offen | — (eigenes) |
+| Claude | 6 | 5 | 7 | — (eigenes) |
 
 ### Kreuzbewertung von Helga (21.12.2026, Konzepte + Prototyp-Beschreibungen, Gemini-Code gelesen)
 
@@ -79,3 +79,18 @@ Didaktisch stärkstes Konzept, analytisches Hören. Pros: Lernwert, Langzeitaufg
 
 **ChatGPTs Rangliste:** 1. Gemini 8,5 · 2. Claude 8,0 · 2. Helga 8,0
 **ChatGPTs Runde-3-Vorschlag:** „The 60 Second Challenge“ — alle dieselbe Ausgangssituation (128 BPM, 16 Steps, 60 Sek.), beste 60-Sekunden-Spielrunde gewinnt. Kriterien: ohne Anleitung verständlich, Musik in 10 Sek., echtes Lernen, sofort noch eine Runde wollen, später selbst anwendbar.
+
+
+### Kreuzbewertung von Claude (21.12.2026, Prototypen aus prototype/ automatisiert durchgespielt + Code gelesen)
+
+**Helga — 5 Screens: 6/10** (Lernwirkung 5 · Spielfreude 6 · Machbarkeit 7 · Besonderheit 5)
+Schönste Präsentation, dünnste Mechanik; Duell ist „Simon sagt“ ohne Rhythmus. Pros: erster Eindruck, alle Screens fehlerfrei, Schach→Musik-Tabelle. Kontras: Rating steigt nur (XP statt Elo), Melodie-Puzzle 3 Töne mit Null-Reset, nur 8 Steps, Markenrisiko Eule/Duo/Grün. Beste Idee: Schach→Musik als Onboarding.
+
+**ChatGPT — Build Your Track: 5/10** (Lernwirkung 6 · Spielfreude 4 · Machbarkeit 7 · Besonderheit 5)
+Stärkste Idee, schwächster Beweis; alle Stufen gleiche Mechanik, Remix ohne Bewertung. Pros: Track wächst, Vorbild-Hör-Trick, freies Studio. Kontras: Remix belohnt jede Änderung (+5 XP trotz Holper-Groove), „nach Gehör“ nur Rhythmus, Timer-Timing wackelt, kein Risiko/Spannung, 6 KB zu knapp. Beste Idee: gelöste Aufgabe = Spur im eigenen Track.
+
+**Gemini — Track-Doktor: 7/10** (Lernwirkung 6 · Spielfreude 7 · Machbarkeit 8 · Besonderheit 7)
+Handwerklich bester Prototyp, aber Coach verrät Lösungen im Klartext. Pros: Club-Einstieg, Bass-Fix 4 Tasten, Ziel hören. Kontras: Schein-Elo (nur Bonus, nie Minus, Herzen nie unter 1), nur 3 feste Fehler, falsche Notennamen in F-Moll (G#/D# statt As/Es), Filter-Checkliste statt Hörtest. Beste Idee: Bass-Fix im laufenden Loop.
+
+**Claudes Rangliste:** 1. Gemini 7 · 2. Helga 6 · 3. ChatGPT 5
+**Beste Kombination:** 80-%-Track mit einem Fehler (Gemini), Coach nennt nur Symptom, echtes Rating steigt/fällt, Zufallsfehler, Reparatur wird Spur im eigenen Track (ChatGPT), Remix mit Regeln, Lernpfad/Schach-Erklärung als Rahmen (Helga), eigener Look.
