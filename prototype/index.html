@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Electronic Music Production with Duolingo – Konzept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --green:#58cc02; --green-dark:#46a302; --green-soft:#d7ffb8;
+    --blue:#1cb0f6; --blue-dark:#1899d6; --blue-soft:#ddf4ff;
+    --yellow:#ffc800; --yellow-dark:#e0a800; --red:#ff4b4b; --red-dark:#d33131;
+    --purple:#ce82ff; --pink:#ff86d0; --ink:#3c3c3c; --muted:#777; --line:#e5e5e5;
+    --bg:#f4f8fb;
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button{font-family:inherit;cursor:pointer;min-height:36px}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Kopfbereich ---------- */
+  header{padding:34px 0 18px}
+  .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end}
+  .kicker{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;letter-spacing:.06em;color:var(--green-dark)}
+  .kicker .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+  h1{font-size:clamp(32px,4.6vw,54px);line-height:1.05;margin:14px 0 10px;font-weight:900;letter-spacing:-.01em}
+  h1 .hl{color:var(--green-dark)}
+  .lead{font-size:18px;line-height:1.5;color:#555;margin:0;max-width:34em}
+  .hero-side{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 20px}
+  .hero-side h2{margin:0 0 8px;font-size:17px;font-weight:900}
+  .hero-side p{margin:0;color:#555;line-height:1.5;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--blue-soft);color:#0b6ea8;font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px}
+  .chip.y{background:#fff3c4;color:#8a6400}
+  .chip.g{background:var(--green-soft);color:#2f6b00}
+
+  /* ---------- Handy im Breitbild ---------- */
+  .stage{padding:14px 0 6px}
+  .phone{background:#111;border-radius:46px;padding:14px;box-shadow:0 24px 60px rgba(20,50,80,.28),inset 0 0 0 3px #333;
+    aspect-ratio:19.2/9;position:relative;container-type:inline-size}
+  .phone::before{content:"";position:absolute;left:3px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;background:#2b3a46;box-shadow:inset 0 0 2px #7fd4ff;z-index:5}
+  .app{background:#fff;border-radius:34px;height:100%;display:grid;grid-template-columns:9.5cqw 1fr;overflow:hidden;
+    --h:3cqw;--body:1.62cqw;--small:1.34cqw;--pad:2.3cqw;--cell:5.1cqw;--node:6cqw}
+  /* Seitenleiste */
+  .rail{border-right:2px solid var(--line);display:flex;flex-direction:column;align-items:stretch;
+    padding:1.6cqw 1cqw;gap:.7cqw;background:#fff}
+  .logo{display:flex;align-items:center;justify-content:center;gap:.5cqw;font-weight:900;color:var(--green);
+    font-size:1.9cqw;margin-bottom:1cqw}
+  .logo .note{width:3.4cqw;height:3.4cqw;border-radius:1cqw;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-size:2.2cqw;box-shadow:0 .35cqw 0 var(--green-dark)}
+  .navbtn{display:flex;flex-direction:column;align-items:center;gap:.25cqw;background:none;border:2px solid transparent;
+    border-radius:1.4cqw;padding:.8cqw .2cqw;font-weight:900;font-size:1.25cqw;color:var(--muted);line-height:1.1}
+  .navbtn svg{width:2.5cqw;height:2.5cqw}
+  .navbtn:hover{background:#f2f2f2}
+  .navbtn.active{background:var(--blue-soft);border-color:#84d8ff;color:var(--blue-dark)}
+  .rail .spacer{flex:1}
+  .xp-pill{display:flex;align-items:center;justify-content:center;gap:.4cqw;background:#fff3c4;color:#8a6400;
+    font-weight:900;font-size:1.45cqw;border-radius:999px;padding:.55cqw .4cqw}
+  .xp-pill svg{width:1.7cqw;height:1.7cqw}
+
+  .screens{position:relative;min-width:0}
+  .screen{position:absolute;inset:0;padding:var(--pad);display:none;flex-direction:column;overflow:hidden}
+  .screen.active{display:flex}
+  .screen h2{font-size:var(--h);margin:0;font-weight:900;line-height:1.12}
+  .screen .sub{color:var(--muted);font-weight:700;font-size:var(--body);margin:.4cqw 0 0;line-height:1.35}
+  .topbar{display:flex;align-items:center;gap:1.2cqw;margin-bottom:1.4cqw}
+  .stat{display:inline-flex;align-items:center;gap:.45cqw;font-weight:900;font-size:var(--body)}
+  .stat svg{width:2.1cqw;height:2.1cqw}
+  .stat.flame{color:#ff9600}.stat.gem{color:var(--blue)}.stat.heart{color:var(--red)}
+  .topbar .grow{flex:1}
+  .progress{height:1.5cqw;background:var(--line);border-radius:999px;overflow:hidden;flex:1;min-width:8cqw}
+  .progress>i{display:block;height:100%;background:var(--green);border-radius:999px;position:relative;transition:width .5s}
+  .progress>i::after{content:"";position:absolute;left:8px;right:8px;top:22%;height:32%;border-radius:999px;background:rgba(255,255,255,.45)}
+
+  .btn{border:none;border-radius:1.4cqw;padding:1cqw 2cqw;font-weight:900;font-size:var(--body);
+    letter-spacing:.04em;text-transform:uppercase;box-shadow:0 .45cqw 0 rgba(0,0,0,.18);transition:transform .06s,box-shadow .06s}
+  .btn:active{transform:translateY(.35cqw);box-shadow:0 .1cqw 0 rgba(0,0,0,.18)}
+  .btn.green{background:var(--green);color:#fff;box-shadow:0 .45cqw 0 var(--green-dark)}
+  .btn.blue{background:var(--blue);color:#fff;box-shadow:0 .45cqw 0 var(--blue-dark)}
+  .btn.ghost{background:#fff;color:var(--blue-dark);border:2px solid var(--line);box-shadow:0 .45cqw 0 var(--line)}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  /* Screen 1: Pfad */
+  .path-layout{display:grid;grid-template-columns:1.45fr .9fr;gap:2cqw;flex:1;min-height:0}
+  .unit-banner{background:var(--green);color:#fff;border-radius:1.8cqw;padding:1.3cqw 1.8cqw;
+    display:flex;align-items:center;gap:1.4cqw;box-shadow:0 .45cqw 0 var(--green-dark)}
+  .unit-banner .u-small{font-weight:800;opacity:.85;font-size:var(--small);text-transform:uppercase;letter-spacing:.05em}
+  .unit-banner .u-title{font-weight:900;font-size:2.1cqw;line-height:1.15}
+  .unit-banner .guide{margin-left:auto;background:#fff;color:var(--green-dark);border:none;border-radius:1.2cqw;
+    font-weight:900;font-size:var(--small);padding:.7cqw 1.2cqw;box-shadow:0 .35cqw 0 rgba(0,0,0,.15)}
+  .path{position:relative;flex:1;min-height:0;margin-top:1cqw}
+  .path svg.trail{position:absolute;inset:0;width:100%;height:100%}
+  .node{position:absolute;width:var(--node);height:var(--node);border-radius:50%;border:none;
+    display:grid;place-items:center;transform:translate(-50%,-50%);color:#fff}
+  .node svg{width:55%;height:55%}
+  .node.done{background:var(--green);box-shadow:0 .55cqw 0 var(--green-dark)}
+  .node.now{background:var(--blue);box-shadow:0 .55cqw 0 var(--blue-dark);animation:bob 1.6s ease-in-out infinite}
+  .node.locked{background:#e5e5e5;color:#afafaf;box-shadow:0 .55cqw 0 #cfcfcf;cursor:default}
+  .node .start-bubble{position:absolute;bottom:112%;left:50%;transform:translateX(-50%);background:#fff;
+    color:var(--blue-dark);font-weight:900;font-size:1.3cqw;letter-spacing:.06em;padding:.45cqw 1cqw;
+    border:2px solid var(--line);border-radius:1cqw;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+  .node .node-label{position:absolute;top:108%;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-weight:900;font-size:1.25cqw;color:var(--muted)}
+  @keyframes bob{0%,100%{margin-top:0}50%{margin-top:-.5cqw}}
+  @media (prefers-reduced-motion:reduce){.node.now,.node .start-bubble{animation:none}}
+  .side-col{display:flex;flex-direction:column;gap:1.4cqw;min-height:0}
+  .card{border:2px solid var(--line);border-radius:1.8cqw;padding:1.4cqw 1.6cqw;background:#fff}
+  .card h3{margin:0 0 .8cqw;font-size:1.75cqw;font-weight:900}
+  .coach{display:flex;gap:1.2cqw;align-items:center}
+  .coach .mascot{width:7.5cqw;height:7.5cqw;flex:none}
+  .speech{border:2px solid var(--line);border-radius:1.4cqw;padding:.9cqw 1.2cqw;font-weight:800;
+    font-size:var(--body);line-height:1.35;position:relative}
+  .speech::before{content:"";position:absolute;left:-.75cqw;top:50%;width:1.2cqw;height:1.2cqw;background:#fff;
+    border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+  .goal-row{display:flex;align-items:center;gap:1cqw;font-weight:800;font-size:var(--body)}
+  .league-row{display:flex;align-items:center;gap:1cqw;padding:.45cqw 0;font-weight:800;font-size:var(--body)}
+  .league-row .rank{width:2.4cqw;text-align:center;font-weight:900;color:var(--muted)}
+  .league-row.me{background:var(--green-soft);border-radius:1cqw;padding-left:.8cqw;padding-right:.8cqw;margin:0 -.8cqw}
+  .avatar{width:3cqw;height:3cqw;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.4cqw;flex:none}
+  .league-row .pts{margin-left:auto;color:var(--muted)}
+
+  /* Screen 2: Sequenzer */
+  .task-head{display:flex;align-items:flex-start;gap:1.6cqw}
+  .task-head .grow{flex:1}
+  .bpm{display:flex;align-items:center;gap:.6cqw;font-weight:900;font-size:var(--body);color:var(--muted)}
+  .bpm button{width:3.4cqw;height:3.4cqw;border-radius:1cqw;border:2px solid var(--line);background:#fff;
+    font-weight:900;font-size:1.8cqw;color:var(--blue-dark);box-shadow:0 .3cqw 0 var(--line);line-height:1}
+  .bpm b{color:var(--ink);min-width:7.5cqw;text-align:center}
+  .seq{margin-top:1.6cqw;display:grid;grid-template-columns:9cqw repeat(8,1fr);gap:.7cqw;align-items:center}
+  .seq .corner{font-size:var(--small);font-weight:900;color:var(--muted);text-align:center}
+  .seq .stepnum{text-align:center;font-weight:900;color:#c4c4c4;font-size:var(--small)}
+  .seq .stepnum.beat{color:var(--muted)}
+  .track-label{display:flex;align-items:center;gap:.7cqw;font-weight:900;font-size:var(--body)}
+  .track-label .swatch{width:2.6cqw;height:2.6cqw;border-radius:.8cqw;flex:none}
+  .cell{height:var(--cell);border-radius:1.2cqw;border:2px solid var(--line);background:#f7f7f7;
+    box-shadow:0 .35cqw 0 var(--line);transition:background .08s,transform .08s;padding:0}
+  .cell.beat-start{background:#efefef}
+  .cell.on{border-color:transparent;color:#fff}
+  .cell.on.kick{background:var(--red);box-shadow:0 .35cqw 0 var(--red-dark)}
+  .cell.on.clap{background:var(--blue);box-shadow:0 .35cqw 0 var(--blue-dark)}
+  .cell.on.hat{background:var(--yellow);box-shadow:0 .35cqw 0 var(--yellow-dark)}
+  .cell.on.bass{background:var(--purple);box-shadow:0 .35cqw 0 #a560e8}
+  .cell.playing{outline:.35cqw solid var(--ink);outline-offset:-.1cqw;transform:scale(1.05)}
+  .cell.hint{border-color:var(--green);border-style:dashed}
+  .lesson-foot{display:flex;align-items:center;gap:1.4cqw;margin-top:auto;padding-top:1.4cqw}
+  .lesson-foot .tip{font-weight:800;color:var(--muted);font-size:var(--body)}
+  .lesson-foot .spacer{flex:1}
+  .feedback{position:absolute;left:0;right:0;bottom:0;padding:1.6cqw var(--pad);display:none;
+    align-items:center;gap:1.6cqw;z-index:4}
+  .feedback.show{display:flex}
+  .feedback.good{background:var(--green-soft)}
+  .feedback.bad{background:#ffdfe0}
+  .feedback .fb-icon{width:4.6cqw;height:4.6cqw;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+  .feedback .fb-icon svg{width:60%;height:60%}
+  .feedback.good .fb-title{color:#2f6b00}.feedback.bad .fb-title{color:var(--red-dark)}
+  .feedback .fb-title{font-weight:900;font-size:2.2cqw;line-height:1.15}
+  .feedback .fb-text{font-weight:800;font-size:var(--body);color:#555}
+  .feedback .btn{margin-left:auto}
+
+  /* Screen 3: Puzzle / Klavier */
+  .puzzle-top{display:grid;grid-template-columns:1.2fr .8fr;gap:2cqw;align-items:start}
+  .melody-dots{display:flex;gap:.8cqw;margin-top:1.2cqw}
+  .melody-dots i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--line);display:block}
+  .melody-dots i.filled{background:var(--green)}
+  .melody-dots i.current{background:#fff;border:.35cqw solid var(--blue)}
+  .puzzle-actions{display:flex;gap:1.2cqw;margin-top:1.4cqw;flex-wrap:wrap}
+  .hint-text{font-weight:900;color:var(--blue-dark);font-size:var(--body);align-self:center}
+  .piano{position:relative;display:flex;flex:1;min-height:0;margin-top:1.8cqw}
+  .key{flex:1;background:#fff;border:2px solid #d8d8d8;border-radius:0 0 1.2cqw 1.2cqw;position:relative;
+    box-shadow:0 .4cqw 0 #d8d8d8;padding:0}
+  .key span{position:absolute;bottom:.8cqw;left:0;right:0;text-align:center;font-weight:900;color:#bdbdbd;font-size:var(--small)}
+  .key.pressed{background:var(--blue-soft)}
+  .key.good{background:var(--green-soft)}
+  .key.wrong{background:#ffdfe0}
+  .black-key{position:absolute;top:0;width:6.2%;height:56%;background:#3c3c3c;border-radius:0 0 .8cqw .8cqw;
+    transform:translateX(-50%);z-index:2;pointer-events:none}
+
+  /* Screen 4: Duell */
+  .duel-layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:2.4cqw;flex:1;min-height:0;align-items:center}
+  .duel-info .coach{margin:1.4cqw 0}
+  .duel-meta{display:flex;gap:1cqw;flex-wrap:wrap;margin-bottom:1.6cqw}
+  .meta-pill{background:#f2f2f2;border-radius:999px;padding:.6cqw 1.3cqw;font-weight:900;font-size:var(--body)}
+  .meta-pill b{color:var(--blue-dark)}
+  .pads{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;height:100%;max-height:34cqw}
+  .pad{border:none;border-radius:2.2cqw;color:#fff;font-weight:900;font-size:2cqw;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;transition:filter .1s,transform .1s}
+  .pad small{font-weight:800;opacity:.85;font-size:var(--small)}
+  .pad.kick{background:var(--red);box-shadow:0 .6cqw 0 var(--red-dark)}
+  .pad.snare{background:var(--blue);box-shadow:0 .6cqw 0 var(--blue-dark)}
+  .pad.hat{background:var(--yellow);box-shadow:0 .6cqw 0 var(--yellow-dark)}
+  .pad.synth{background:var(--purple);box-shadow:0 .6cqw 0 #a560e8}
+  .pad.lit{filter:brightness(1.35);transform:scale(.96)}
+  .pad:disabled{cursor:default}
+
+  /* Screen 5: Fortschritt */
+  .stats-layout{display:grid;grid-template-columns:1.1fr .9fr 1fr;gap:1.8cqw;flex:1;min-height:0}
+  .rating-num{font-size:5.4cqw;font-weight:900;line-height:1;color:var(--blue-dark)}
+  .rating-label{font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:var(--small)}
+  .bars{display:flex;align-items:flex-end;gap:.9cqw;height:11cqw;margin-top:1.4cqw}
+  .bars .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.5cqw;height:100%;justify-content:flex-end}
+  .bars .bar{width:100%;background:var(--green);border-radius:.7cqw .7cqw 0 0;min-height:.6cqw}
+  .bars .bar.today{background:var(--yellow)}
+  .bars .day{font-weight:900;color:var(--muted);font-size:var(--small)}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw;margin-top:1cqw}
+  .week .d{aspect-ratio:1;border-radius:1cqw;background:#f2f2f2;display:grid;place-items:center;
+    font-weight:900;font-size:var(--small);color:var(--muted)}
+  .week .d.done{background:var(--green-soft);color:#2f6b00}
+  .week .d.today{background:var(--yellow);color:#6b4e00}
+  .badge-row{display:flex;gap:1.2cqw;margin-top:1.2cqw}
+  .badge{flex:1;text-align:center;font-weight:800;font-size:var(--small);color:var(--muted);line-height:1.25}
+  .badge .b-icon{width:5.6cqw;height:5.6cqw;margin:0 auto .5cqw;border-radius:50%;display:grid;place-items:center;color:#fff}
+  .badge .b-icon svg{width:55%;height:55%}
+  .badge.locked .b-icon{background:#e5e5e5;color:#afafaf}
+
+  /* Steuerung unter dem Handy */
+  .stage-controls{display:flex;align-items:center;gap:14px;margin:20px 0 4px;flex-wrap:wrap}
+  .arrow-btn{width:52px;height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;
+    font-size:22px;font-weight:900;color:var(--blue-dark);box-shadow:0 4px 0 var(--line);flex:none}
+  .arrow-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .screen-tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+  .screen-tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;
+    font-weight:900;font-size:15px;color:var(--muted);box-shadow:0 3px 0 var(--line)}
+  .screen-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-dark)}
+  .caption{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 22px;margin:14px 0 8px;
+    display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .caption .cap-num{font-size:40px;font-weight:900;color:var(--green);line-height:1}
+  .caption h3{margin:0 0 4px;font-size:20px;font-weight:900}
+  .caption p{margin:0;color:#555;line-height:1.55;font-size:16px}
+  .rotate-hint{display:none;background:#fff3c4;color:#8a6400;font-weight:800;border-radius:14px;
+    padding:12px 16px;margin-top:12px;line-height:1.45}
+
+  /* ---------- Konzept-Abschnitte ---------- */
+  section.block{padding:44px 0 8px}
+  .block h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:0 0 8px;line-height:1.15}
+  .block .intro{color:#555;font-size:17px;line-height:1.55;margin:0 0 24px;max-width:44em}
+  .map-table{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden}
+  .map-row{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center}
+  .map-row + .map-row{border-top:2px solid var(--line)}
+  .map-row.head{background:#f7f7f7;font-weight:900;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:var(--muted)}
+  .map-cell{padding:16px 20px;line-height:1.45}
+  .map-cell b{display:block;font-size:17px}
+  .map-cell span{color:#666;font-size:15px}
+  .map-arrow{text-align:center;color:var(--green);font-weight:900;font-size:22px}
+  .units{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .unit{background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px}
+  .unit .u-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .unit .u-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none}
+  .unit .u-icon svg{width:26px;height:26px}
+  .unit h3{margin:0;font-size:19px;font-weight:900;line-height:1.2}
+  .unit .u-num{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .unit p{margin:0;color:#555;line-height:1.55;font-size:15px}
+  .unit .example{margin-top:12px;background:#f7f7f7;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;color:#555;line-height:1.45}
+  .wide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .wide-card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:22px}
+  .wide-card .w-visual{height:86px;border-radius:16px;margin-bottom:16px;position:relative;overflow:hidden}
+  .wide-card h3{margin:0 0 6px;font-size:19px;font-weight:900}
+  .wide-card p{margin:0;color:#555;line-height:1.55;font-size:15px}
+  .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .loop-step{background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px;position:relative}
+  .loop-step .step-num{width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 3px 0 var(--green-dark);margin-bottom:12px}
+  .loop-step h3{margin:0 0 6px;font-size:18px;font-weight:900}
+  .loop-step p{margin:0;color:#555;line-height:1.55;font-size:15px}
+  .loop-step .time{margin-top:10px;font-weight:900;color:var(--blue-dark);font-size:14px}
+  footer{padding:44px 0 54px;color:var(--muted);font-size:14px;line-height:1.6}
+  footer .foot-card{border-top:2px solid var(--line);padding-top:20px}
+
+  /* ---------- Schmales Handy: App bleibt Breitbild, nur skaliert ---------- */
+  @media (max-width:700px){
+    header{padding:22px 0 4px}
+    .hero{grid-template-columns:1fr;gap:14px}
+    .lead{font-size:16px}
+    .hero-side,.chips{display:none}
+    .units,.wide-grid{grid-template-columns:1fr}
+    .loop{grid-template-columns:1fr 1fr}
+    .map-row{grid-template-columns:1fr 30px 1fr}
+    .map-cell{padding:13px 14px}
+    /* Die App läuft quer — im Hochformat zeigen wir sie als skalierte
+       Breitbild-Vorschau und bitten klar ums Drehen. */
+    .stage{display:flex;flex-direction:column;margin:0 -20px}
+    .rotate-hint{display:block;order:-1;margin:6px 20px 14px;font-size:16px}
+    .phone{border-radius:30px;padding:8px}
+    .phone::before{display:none}
+    .phone button{min-height:0}
+    .stage-controls,.caption{margin-left:20px;margin-right:20px}
+    .caption{grid-template-columns:1fr;gap:6px}
+    .screen-tabs{order:3;flex-basis:100%}
+  }
+  /* ---------- Echtes Querformat auf dem Handy: App füllt den Bildschirm ---------- */
+  @media (orientation:landscape) and (max-height:540px){
+    header{padding:14px 0 2px}
+    .hero{grid-template-columns:1fr auto;align-items:center}
+    h1{font-size:26px;margin:8px 0 4px}
+    .lead,.hero-side,.chips{display:none}
+    .stage{padding-top:8px}
+    .phone{width:min(100%,calc((100vh - 118px)*2.13));margin:0 auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="kicker"><span class="dot"></span> KONZEPT · SMARTPHONE BREITBILD</span>
+      <h1>Electronic Music Production <span class="hl">with Duolingo</span></h1>
+      <p class="lead">Musik produzieren lernen wie eine Sprache: jeden Tag 5 Minuten, kleine Aufgaben, sofort Ton. Die direkte Inspiration ist Duolingo Schach — nur wird aus jedem Zug ein Sound.</p>
+      <div class="chips">
+        <span class="chip g">5 Minuten am Tag</span>
+        <span class="chip">Querformat wie ein echtes Studio</span>
+        <span class="chip y">Alle Screens unten sind spielbar</span>
+      </div>
+    </div>
+    <div class="hero-side">
+      <h2>So liest du dieses Konzept</h2>
+      <p>Das Handy unten zeigt die App im Breitbild. Tippe dich durch die 5 Screens: Pfad, Lektion, Puzzle, Duell und Fortschritt. In der Lektion, im Puzzle und im Duell kommt echter Ton — einfach ausprobieren.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" aria-label="Spielbare App-Screens im Breitbild">
+    <div class="phone">
+      <div class="app">
+        <nav class="rail" aria-label="App-Navigation">
+          <div class="logo"><span class="note" aria-hidden="true">♪</span></div>
+          <button type="button" class="navbtn active" data-screen="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>
+            Pfad
+          </button>
+          <button type="button" class="navbtn" data-screen="1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.3h18M3 14.6h18M9 4v16M15 4v16"/></svg>
+            Lektion
+          </button>
+          <button type="button" class="navbtn" data-screen="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+            Puzzle
+          </button>
+          <button type="button" class="navbtn" data-screen="3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15"/><path d="M3 3h4M17 3h4M14 14l4 4M10 14l-4 4"/></svg>
+            Duell
+          </button>
+          <button type="button" class="navbtn" data-screen="4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+            Fortschritt
+          </button>
+          <div class="spacer"></div>
+          <div class="xp-pill" title="Deine XP">
+            <svg viewBox="0 0 24 24" fill="#ffc800" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+            <span id="xpTotal">340</span> XP
+          </div>
+        </nav>
+
+        <div class="screens">
+          <!-- ============ SCREEN 1: PFAD ============ -->
+          <section class="screen active" data-panel="0" aria-label="Screen 1: Lernpfad">
+            <div class="topbar">
+              <span class="stat flame"><svg viewBox="0 0 24 24" fill="#ff9600" aria-hidden="true"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 6.5 13 4 12 2z"/></svg>12</span>
+              <span class="stat gem"><svg viewBox="0 0 24 24" fill="#1cb0f6" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9l4-6z"/></svg>340</span>
+              <span class="grow"></span>
+              <span class="stat heart"><svg viewBox="0 0 24 24" fill="#ff4b4b" aria-hidden="true"><path d="M12 21C6 16.5 3 13 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3C21 13 18 16.5 12 21z"/></svg>5</span>
+            </div>
+            <div class="path-layout">
+              <div style="display:flex;flex-direction:column;min-height:0">
+                <div class="unit-banner">
+                  <div>
+                    <div class="u-small">Einheit 2 · House</div>
+                    <div class="u-title">Kick &amp; Bass</div>
+                  </div>
+                  <button type="button" class="guide" data-goto="1">Guide</button>
+                </div>
+                <div class="path">
+                  <svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 8 C 34 18, 30 24, 34 34 C 38 45, 54 46, 56 57 C 58 68, 40 70, 38 80 C 37 88, 52 90, 58 95" fill="none" stroke="#e5e5e5" stroke-width="2.4" stroke-dasharray="1 4" stroke-linecap="round"/>
+                  </svg>
+                  <button type="button" class="node done" style="left:50%;top:9%" aria-label="Rhythmus, fertig">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
+                    <span class="node-label">Rhythmus</span>
+                  </button>
+                  <button type="button" class="node done" style="left:34%;top:35%" aria-label="Die Kick, fertig">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
+                    <span class="node-label">Die Kick</span>
+                  </button>
+                  <button type="button" class="node now" style="left:56%;top:58%" data-goto="1" aria-label="Kick und Bass, jetzt starten">
+                    <span class="start-bubble">START</span>
+                    <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <span class="node-label">Kick &amp; Bass</span>
+                  </button>
+                  <button type="button" class="node locked" style="left:38%;top:81%" aria-label="Akkorde, noch verschlossen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <span class="node-label">Akkorde</span>
+                  </button>
+                  <button type="button" class="node locked" style="left:60%;top:96%" aria-label="Sound Design, noch verschlossen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="side-col">
+                <div class="card coach">
+                  <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="Duo mit Kopfhörern, dein Coach">
+                    <path d="M22 62a38 38 0 0 1 76 0" fill="none" stroke="#3c3c3c" stroke-width="7" stroke-linecap="round"/>
+                    <ellipse cx="60" cy="70" rx="34" ry="36" fill="#58cc02"/>
+                    <ellipse cx="60" cy="86" rx="19" ry="17" fill="#d7ffb8"/>
+                    <circle cx="47" cy="62" r="11" fill="#fff"/><circle cx="73" cy="62" r="11" fill="#fff"/>
+                    <circle cx="47" cy="63" r="5" fill="#3c3c3c"/><circle cx="73" cy="63" r="5" fill="#3c3c3c"/>
+                    <path d="M53 74h14l-7 8z" fill="#ff9600"/>
+                    <rect x="14" y="56" width="16" height="30" rx="8" fill="#1cb0f6"/>
+                    <rect x="90" y="56" width="16" height="30" rx="8" fill="#1cb0f6"/>
+                  </svg>
+                  <div class="speech">Bereit? Heute machen wir den Bass fett. Nur 5 Minuten!</div>
+                </div>
+                <div class="card">
+                  <h3>Tagesziel</h3>
+                  <div class="goal-row">
+                    <div class="progress" aria-hidden="true"><i style="width:60%"></i></div>
+                    <span>30 / 50 XP</span>
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>Diamant-Liga <span style="color:var(--muted);font-size:.75em">(Beispiel)</span></h3>
+                  <div class="league-row"><span class="rank">1</span><span class="avatar" style="background:#ce82ff">L</span>Lena<span class="pts">412 XP</span></div>
+                  <div class="league-row me"><span class="rank">2</span><span class="avatar" style="background:#58cc02">D</span>Du<span class="pts">340 XP</span></div>
+                  <div class="league-row"><span class="rank">3</span><span class="avatar" style="background:#1cb0f6">J</span>Jonas<span class="pts">298 XP</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ SCREEN 2: LEKTION ============ -->
+          <section class="screen" data-panel="1" aria-label="Screen 2: Lektion mit Sequenzer">
+            <div class="topbar">
+              <button type="button" class="navbtn" data-goto="0" aria-label="Zurück zum Pfad" style="padding:.3cqw .8cqw">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+              <div class="progress" aria-hidden="true"><i id="lessonProgress" style="width:40%"></i></div>
+              <span class="stat heart"><svg viewBox="0 0 24 24" fill="#ff4b4b" aria-hidden="true"><path d="M12 21C6 16.5 3 13 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3C21 13 18 16.5 12 21z"/></svg><span id="lessonHearts">5</span></span>
+            </div>
+            <div class="task-head">
+              <div class="grow">
+                <h2>Baue den House-Groove</h2>
+                <p class="sub">Kick auf <b>1, 3, 5, 7</b> · Clap auf <b>3 und 7</b> · Die Hi-Hat ist schon da. Bass darfst du frei dazu setzen.</p>
+              </div>
+              <div class="bpm">
+                <button type="button" id="bpmDown" aria-label="Tempo langsamer">−</button>
+                <b><span id="bpmVal">124</span> BPM</b>
+                <button type="button" id="bpmUp" aria-label="Tempo schneller">+</button>
+              </div>
+            </div>
+            <div class="seq" id="seq" role="group" aria-label="Sequenzer mit 8 Schritten"></div>
+            <div class="lesson-foot">
+              <button type="button" class="btn blue" id="playBtn">▶ Anhören</button>
+              <button type="button" class="btn ghost" id="hintBtn">Tipp</button>
+              <span class="tip" id="tipText"></span>
+              <span class="spacer"></span>
+              <button type="button" class="btn green" id="checkBtn">Prüfen</button>
+            </div>
+            <div class="feedback" id="lessonFeedback" role="status">
+              <div class="fb-icon" id="fbIcon"></div>
+              <div>
+                <div class="fb-title" id="fbTitle"></div>
+                <div class="fb-text" id="fbText"></div>
+              </div>
+              <button type="button" class="btn green" id="fbBtn">Weiter</button>
+            </div>
+          </section>
+
+          <!-- ============ SCREEN 3: PUZZLE ============ -->
+          <section class="screen" data-panel="2" aria-label="Screen 3: Melodie-Puzzle">
+            <div class="topbar">
+              <span class="stat flame"><svg viewBox="0 0 24 24" fill="#ff9600" aria-hidden="true"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 6.5 13 4 12 2z"/></svg>Puzzle des Tages</span>
+              <span class="grow"></span>
+              <span class="stat" style="color:var(--blue-dark)">Rating&nbsp;<b id="puzzleRating">1.240</b></span>
+            </div>
+            <div class="puzzle-top">
+              <div>
+                <h2>Spiele die Melodie nach</h2>
+                <p class="sub">Höre zu. Dann tippe die 3 Töne auf dem Klavier — in der richtigen Reihenfolge.</p>
+                <div class="melody-dots" id="melodyDots" aria-hidden="true"><i class="current"></i><i></i><i></i></div>
+                <div class="puzzle-actions">
+                  <button type="button" class="btn blue" id="listenBtn">▶ Anhören</button>
+                  <button type="button" class="btn ghost" id="melodyHintBtn">Tipp</button>
+                  <span class="hint-text" id="melodyHint"></span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Warum ein Puzzle?</h3>
+                <p class="sub" style="margin:0">Wie beim Schach: eine kurze Aufgabe, ein klares Ziel. So trainierst du dein Ohr — die wichtigste Fähigkeit im Studio.</p>
+                <p class="sub" id="puzzleStatus" style="margin-top:.8cqw;font-weight:900;color:var(--ink)"></p>
+              </div>
+            </div>
+            <div class="piano" id="piano" role="group" aria-label="Klavier"></div>
+          </section>
+
+          <!-- ============ SCREEN 4: DUELL ============ -->
+          <section class="screen" data-panel="3" aria-label="Screen 4: Studio-Duell">
+            <div class="duel-layout">
+              <div class="duel-info">
+                <h2>Studio-Duell gegen Duo</h2>
+                <p class="sub">Wie eine Partie Schach: Duo spielt vor, du antwortest. Jede Runde wird der Beat länger.</p>
+                <div class="coach">
+                  <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="Duo mit Kopfhörern" style="width:6.5cqw;height:6.5cqw;min-width:56px;min-height:56px">
+                    <path d="M22 62a38 38 0 0 1 76 0" fill="none" stroke="#3c3c3c" stroke-width="7" stroke-linecap="round"/>
+                    <ellipse cx="60" cy="70" rx="34" ry="36" fill="#58cc02"/>
+                    <ellipse cx="60" cy="86" rx="19" ry="17" fill="#d7ffb8"/>
+                    <circle cx="47" cy="62" r="11" fill="#fff"/><circle cx="73" cy="62" r="11" fill="#fff"/>
+                    <circle cx="47" cy="63" r="5" fill="#3c3c3c"/><circle cx="73" cy="63" r="5" fill="#3c3c3c"/>
+                    <path d="M53 74h14l-7 8z" fill="#ff9600"/>
+                    <rect x="14" y="56" width="16" height="30" rx="8" fill="#1cb0f6"/>
+                    <rect x="90" y="56" width="16" height="30" rx="8" fill="#1cb0f6"/>
+                  </svg>
+                  <div class="speech" id="duelSpeech">Ich spiele einen Beat. Merke ihn dir und spiele ihn nach!</div>
+                </div>
+                <div class="duel-meta">
+                  <span class="meta-pill">Runde <b id="duelRound">1</b></span>
+                  <span class="meta-pill">Punkte <b id="duelScore">0</b></span>
+                  <span class="meta-pill">Herzen <b id="duelHearts">♥♥♥</b></span>
+                </div>
+                <button type="button" class="btn green" id="duelStart">Duell starten</button>
+              </div>
+              <div class="pads" id="pads">
+                <button type="button" class="pad kick" data-pad="0">KICK<small>tiefer Puls</small></button>
+                <button type="button" class="pad snare" data-pad="1">SNARE<small>der Knall</small></button>
+                <button type="button" class="pad hat" data-pad="2">HI-HAT<small>das Zischen</small></button>
+                <button type="button" class="pad synth" data-pad="3">SYNTH<small>der Ton</small></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ SCREEN 5: FORTSCHRITT ============ -->
+          <section class="screen" data-panel="4" aria-label="Screen 5: Fortschritt">
+            <div class="topbar">
+              <h2 style="font-size:2.6cqw">Dein Fortschritt</h2>
+              <span class="grow"></span>
+              <span class="stat flame"><svg viewBox="0 0 24 24" fill="#ff9600" aria-hidden="true"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 6.5 13 4 12 2z"/></svg>12 Tage</span>
+            </div>
+            <div class="stats-layout">
+              <div class="card">
+                <div class="rating-label">Producer-Rating</div>
+                <div class="rating-num" id="ratingNum">1.240</div>
+                <p class="sub" style="margin-top:.4cqw">Wie die Elo-Zahl beim Schach: Sie steigt mit jedem Puzzle und jedem Duell.</p>
+                <div class="bars" aria-label="XP pro Tag, Beispielwoche">
+                  <div class="bar-col"><div class="bar" style="height:45%"></div><span class="day">Mo</span></div>
+                  <div class="bar-col"><div class="bar" style="height:65%"></div><span class="day">Di</span></div>
+                  <div class="bar-col"><div class="bar" style="height:35%"></div><span class="day">Mi</span></div>
+                  <div class="bar-col"><div class="bar" style="height:80%"></div><span class="day">Do</span></div>
+                  <div class="bar-col"><div class="bar" style="height:55%"></div><span class="day">Fr</span></div>
+                  <div class="bar-col"><div class="bar" style="height:95%"></div><span class="day">Sa</span></div>
+                  <div class="bar-col"><div class="bar today" style="height:60%"></div><span class="day">So</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Diese Woche</h3>
+                <div class="week" aria-label="Woche: Montag bis Samstag erledigt, Sonntag heute">
+                  <span class="d done">Mo</span><span class="d done">Di</span><span class="d done">Mi</span>
+                  <span class="d done">Do</span><span class="d done">Fr</span><span class="d done">Sa</span>
+                  <span class="d today">So</span>
+                </div>
+                <p class="sub" style="margin-top:1cqw">Heute fehlen noch <b>20 XP</b> bis zum Tagesziel. Eine Lektion reicht.</p>
+                <div class="badge-row">
+                  <div class="badge">
+                    <div class="b-icon" style="background:var(--yellow);box-shadow:0 .35cqw 0 var(--yellow-dark)">
+                      <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+                    </div>Erster Beat
+                  </div>
+                  <div class="badge">
+                    <div class="b-icon" style="background:var(--blue);box-shadow:0 .35cqw 0 var(--blue-dark)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+                    </div>Gutes Ohr
+                  </div>
+                  <div class="badge locked">
+                    <div class="b-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    </div>Erster Song
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Diamant-Liga <span style="color:var(--muted);font-size:.75em">(Beispiel)</span></h3>
+                <div class="league-row"><span class="rank">1</span><span class="avatar" style="background:#ce82ff">L</span>Lena<span class="pts">412 XP</span></div>
+                <div class="league-row me"><span class="rank">2</span><span class="avatar" style="background:#58cc02">D</span>Du<span class="pts" id="leagueXp">340 XP</span></div>
+                <div class="league-row"><span class="rank">3</span><span class="avatar" style="background:#1cb0f6">J</span>Jonas<span class="pts">298 XP</span></div>
+                <div class="league-row"><span class="rank">4</span><span class="avatar" style="background:#ff86d0">M</span>Mia<span class="pts">261 XP</span></div>
+                <p class="sub" style="margin-top:.8cqw">Noch <b>72 XP</b>, dann bist du auf Platz 1.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="rotate-hint"><b>Diese App läuft im Breitbild.</b> Drehe dein Handy quer — dann füllt sie den Bildschirm, wie ein kleines Studio in deinen Händen. Die Vorschau unten zeigt schon die echte Querformat-Ansicht.</div>
+
+    <div class="stage-controls">
+      <button type="button" class="arrow-btn" id="prevBtn" aria-label="Vorheriger Screen">‹</button>
+      <div class="screen-tabs" role="tablist" aria-label="Screens wählen">
+        <button type="button" class="screen-tab active" data-screen="0">1 · Pfad</button>
+        <button type="button" class="screen-tab" data-screen="1">2 · Lektion</button>
+        <button type="button" class="screen-tab" data-screen="2">3 · Puzzle</button>
+        <button type="button" class="screen-tab" data-screen="3">4 · Duell</button>
+        <button type="button" class="screen-tab" data-screen="4">5 · Fortschritt</button>
+      </div>
+      <button type="button" class="arrow-btn" id="nextBtn" aria-label="Nächster Screen">›</button>
+    </div>
+
+    <div class="caption" aria-live="polite">
+      <div class="cap-num" id="capNum">1</div>
+      <div>
+        <h3 id="capTitle">Der Pfad — wie bei Duolingo Schach</h3>
+        <p id="capText"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Von Schach zu Musik: die Übersetzung</h2>
+    <p class="intro">Duolingo Schach funktioniert, weil jede Partie in kleine, klare Schritte zerfällt. Genau diese Schritte gibt es auch im Studio — man muss sie nur umbenennen.</p>
+    <div class="map-table">
+      <div class="map-row head">
+        <div class="map-cell">Bei Duolingo Schach</div><div class="map-arrow"></div>
+        <div class="map-cell">Bei Electronic Music Production</div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Ein Zug</b><span>Eine Figur, eine Entscheidung</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Ein Sound</b><span>Ein Ton, ein Schlag, eine Entscheidung</span></div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Das Schachbrett</b><span>Alles Sichtbare auf einen Blick</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Der Sequenzer</b><span>8 oder 16 Schritte, alles auf einen Blick</span></div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Schach-Puzzle</b><span>„Finde den besten Zug“</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Sound-Puzzle</b><span>„Finde den falschen Ton“ oder „Spiele die Melodie nach“</span></div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Partie gegen den Coach</b><span>Gegner wird langsam stärker</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Studio-Duell gegen Duo</b><span>Beat wird jede Runde länger</span></div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Eröffnungen</b><span>Bekannte Muster zum Start</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Genre-Templates</b><span>House, Techno, Ambient: bekannte Muster zum Start</span></div>
+      </div>
+      <div class="map-row">
+        <div class="map-cell"><b>Elo-Zahl</b><span>Deine Spielstärke als Zahl</span></div>
+        <div class="map-arrow">→</div>
+        <div class="map-cell"><b>Producer-Rating</b><span>Dein Können als Zahl, die mitwächst</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Der Lernpfad: 6 Einheiten bis zum eigenen Song</h2>
+    <p class="intro">Jede Einheit hat viele kleine Lektionen. Keine Lektion dauert länger als 5 Minuten. Am Ende jeder Einheit steht ein eigenes kleines Stück Musik — kein Test, sondern ein Song.</p>
+    <div class="units">
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--red);box-shadow:0 4px 0 var(--red-dark)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg></span>
+          <div><div class="u-num">Einheit 1</div><h3>Rhythmus</h3></div>
+        </div>
+        <p>Tempo, Takt und Schritte. Du klopfst, tippst und baust deinen ersten Beat.</p>
+        <div class="example">Übung: Setze die Kick auf jeden Beat. Höre, wie der Puls entsteht.</div>
+      </article>
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--green);box-shadow:0 4px 0 var(--green-dark)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 18V9M9.5 18V5M15 18v-7M20.5 18V8"/></svg></span>
+          <div><div class="u-num">Einheit 2</div><h3>Kick &amp; Bass</h3></div>
+        </div>
+        <p>Das Fundament von House und Techno: Kick und Bass arbeiten zusammen, nicht gegeneinander.</p>
+        <div class="example">Übung: Bass nur dort, wo die Kick Pause macht. Der Groove entsteht.</div>
+      </article>
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--blue);box-shadow:0 4px 0 var(--blue-dark)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span>
+          <div><div class="u-num">Einheit 3</div><h3>Melodie</h3></div>
+        </div>
+        <p>Töne auf der Piano Roll: hoch, tief, lang, kurz. Aus 3 Tönen wird eine Melodie.</p>
+        <div class="example">Übung: Höre 3 Töne und spiele sie nach — wie im Puzzle oben.</div>
+      </article>
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--purple);box-shadow:0 4px 0 #a560e8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M13 5v9M18 5v9"/></svg></span>
+          <div><div class="u-num">Einheit 4</div><h3>Akkorde</h3></div>
+        </div>
+        <p>Dur klingt hell, Moll klingt dunkel. Zwei Akkorde reichen für einen ganzen Song.</p>
+        <div class="example">Übung: Ist das Dur oder Moll? Dein Ohr entscheidet.</div>
+      </article>
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--yellow);box-shadow:0 4px 0 var(--yellow-dark)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+          <div><div class="u-num">Einheit 5</div><h3>Sound Design</h3></div>
+        </div>
+        <p>Filter, Hüllkurve, Wellenform: Du baust deinen eigenen Sound, statt nur Presets zu nehmen.</p>
+        <div class="example">Übung: Drehe den Filter zu. Aus hell wird dumpf — wie unter Wasser.</div>
+      </article>
+      <article class="unit">
+        <div class="u-top">
+          <span class="u-icon" style="background:var(--pink);box-shadow:0 4px 0 #e05cae"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="15" r="2.4" fill="#fff"/><circle cx="12" cy="9" r="2.4" fill="#fff"/><circle cx="18" cy="13" r="2.4" fill="#fff"/></svg></span>
+          <div><div class="u-num">Einheit 6</div><h3>Mix &amp; Song</h3></div>
+        </div>
+        <p>Lautstärke, Raum, Aufbau: Intro, Höhepunkt, Ende. Dein erster fertiger Track.</p>
+        <div class="example">Übung: Was ist zu laut? Ziehe einen Regler und höre den Unterschied.</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Warum Breitbild?</h2>
+    <p class="intro">Sprachen lernen geht im Hochformat. Musik nicht: Ein Sequenzer ist breit, ein Klavier ist breit, ein Studio ist breit. Darum läuft diese App quer — wie ein Spiel.</p>
+    <div class="wide-grid">
+      <article class="wide-card">
+        <div class="w-visual" style="background:var(--blue-soft)">
+          <svg viewBox="0 0 300 86" style="width:100%;height:100%" aria-hidden="true">
+            <g><rect x="18" y="16" width="30" height="22" rx="6" fill="#ff4b4b"/><rect x="54" y="16" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="90" y="16" width="30" height="22" rx="6" fill="#ff4b4b"/><rect x="126" y="16" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="162" y="16" width="30" height="22" rx="6" fill="#ff4b4b"/><rect x="198" y="16" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="234" y="16" width="30" height="22" rx="6" fill="#ff4b4b"/></g>
+            <g><rect x="18" y="48" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="54" y="48" width="30" height="22" rx="6" fill="#ffc800"/><rect x="90" y="48" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="126" y="48" width="30" height="22" rx="6" fill="#ffc800"/><rect x="162" y="48" width="30" height="22" rx="6" fill="#e5e5e5"/><rect x="198" y="48" width="30" height="22" rx="6" fill="#ffc800"/><rect x="234" y="48" width="30" height="22" rx="6" fill="#e5e5e5"/></g>
+          </svg>
+        </div>
+        <h3>Der Sequenzer braucht Breite</h3>
+        <p>16 Schritte nebeneinander sind ein Takt. Im Hochformat wären die Felder zu klein für Finger. Quer sind sie groß und klar.</p>
+      </article>
+      <article class="wide-card">
+        <div class="w-visual" style="background:var(--green-soft)">
+          <svg viewBox="0 0 300 86" style="width:100%;height:100%" aria-hidden="true">
+            <rect x="30" y="14" width="240" height="58" rx="12" fill="#fff"/>
+            <g fill="#3c3c3c"><rect x="62" y="14" width="16" height="34" rx="3"/><rect x="96" y="14" width="16" height="34" rx="3"/><rect x="164" y="14" width="16" height="34" rx="3"/><rect x="198" y="14" width="16" height="34" rx="3"/><rect x="232" y="14" width="16" height="34" rx="3"/></g>
+            <g stroke="#e5e5e5" stroke-width="2"><path d="M64 14v58M98 14v58M132 14v58M166 14v58M200 14v58M234 14v58"/></g>
+          </svg>
+        </div>
+        <h3>Zwei Daumen, zwei Hände</h3>
+        <p>Links der Bass, rechts die Melodie. Quer gehalten wird das Handy zum Instrument — wie bei einem echten Keyboard.</p>
+      </article>
+      <article class="wide-card">
+        <div class="w-visual" style="background:#fff3c4">
+          <svg viewBox="0 0 300 86" style="width:100%;height:100%" aria-hidden="true">
+            <circle cx="70" cy="43" r="26" fill="#58cc02"/><circle cx="61" cy="38" r="6" fill="#fff"/><circle cx="79" cy="38" r="6" fill="#fff"/><circle cx="61" cy="39" r="2.6" fill="#3c3c3c"/><circle cx="79" cy="39" r="2.6" fill="#3c3c3c"/><path d="M64 50h12l-6 6z" fill="#ff9600"/>
+            <rect x="112" y="24" width="150" height="38" rx="12" fill="#fff"/>
+            <rect x="128" y="36" width="96" height="7" rx="3.5" fill="#e5e5e5"/><rect x="128" y="48" width="64" height="7" rx="3.5" fill="#e5e5e5"/>
+          </svg>
+        </div>
+        <h3>Coach und Aufgabe nebeneinander</h3>
+        <p>Links erklärt Duo, rechts arbeitest du. Nichts verdeckt die Aufgabe, nichts muss weggewischt werden.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Die 5-Minuten-Schleife</h2>
+    <p class="intro">Jeden Tag derselbe kleine Kreislauf. Er ist der Grund, warum Menschen bei Duolingo bleiben — und er passt perfekt zur Musik.</p>
+    <div class="loop">
+      <article class="loop-step">
+        <div class="step-num">1</div>
+        <h3>Eine Lektion</h3>
+        <p>Ein neues Muster lernen, zum Beispiel den House-Groove.</p>
+        <div class="time">ca. 2 Minuten · +10 XP</div>
+      </article>
+      <article class="loop-step">
+        <div class="step-num">2</div>
+        <h3>Ein Puzzle</h3>
+        <p>Das Ohr trainieren: Melodie nachspielen oder Fehler finden.</p>
+        <div class="time">ca. 1 Minute · +10 XP</div>
+      </article>
+      <article class="loop-step">
+        <div class="step-num">3</div>
+        <h3>Ein Duell</h3>
+        <p>Gegen Duo antreten. Der Beat wird länger, das Rating steigt.</p>
+        <div class="time">ca. 2 Minuten · +15 XP</div>
+      </article>
+      <article class="loop-step">
+        <div class="step-num">4</div>
+        <h3>Serie gerettet</h3>
+        <p>Tagesziel erreicht, Flamme brennt weiter. Morgen geht es weiter.</p>
+        <div class="time">Serie +1 Tag</div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-card">
+      Inoffizielles Konzept als Gestaltungsstudie, inspiriert von Duolingo Schach. Kein Produkt von Duolingo und nicht mit Duolingo verbunden. Alle Namen, Zahlen und die Liga auf den Screens sind Beispiele. Die Sounds in Lektion, Puzzle und Duell werden live im Browser erzeugt.
+    </div>
+  </footer>
+</main>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Ton: alles wird live erzeugt, keine Dateien ---------- */
+  var ctx = null, master = null;
+  function audio(){
+    if(!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.85;
+      master.connect(ctx.destination);
+    }
+    if(ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function noiseBuffer(){
+    var len = ctx.sampleRate * 0.5;
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
+    return buf;
+  }
+  var sharedNoise = null;
+  function playKick(){
+    if(!audio()) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(48, t+0.12);
+    g.gain.setValueAtTime(0.95, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.24);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t+0.26);
+  }
+  function playNoise(dur, filterType, freq, vol){
+    if(!audio()) return;
+    if(!sharedNoise) sharedNoise = noiseBuffer();
+    var t = ctx.currentTime;
+    var src = ctx.createBufferSource(); src.buffer = sharedNoise;
+    var f = ctx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t); src.stop(t+dur+0.02);
+  }
+  function playClap(){ playNoise(0.16, "bandpass", 1700, 0.55); }
+  function playSnare(){ playNoise(0.14, "bandpass", 2100, 0.5); }
+  function playHat(){ playNoise(0.05, "highpass", 7500, 0.28); }
+  function playTone(freq, dur, type, vol){
+    if(!audio()) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.4, t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t+(dur || 0.45));
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t+(dur || 0.45)+0.05);
+  }
+  function playBass(){ playTone(55, 0.28, "sawtooth", 0.32); }
+  function playSuccess(){
+    [523.25, 659.25, 783.99].forEach(function(f,i){
+      setTimeout(function(){ playTone(f, 0.4, "triangle", 0.32); }, i*110);
+    });
+  }
+
+  /* ---------- XP und Rating ---------- */
+  var xp = 340, rating = 1240;
+  function fmt(n){ return n.toLocaleString("de-DE"); }
+  function addXp(n){
+    xp += n;
+    document.getElementById("xpTotal").textContent = fmt(xp);
+    document.getElementById("leagueXp").textContent = fmt(xp) + " XP";
+  }
+  function addRating(n){
+    rating += n;
+    document.getElementById("puzzleRating").textContent = fmt(rating);
+    document.getElementById("ratingNum").textContent = fmt(rating);
+  }
+
+  /* ---------- Screen-Wechsel ---------- */
+  var captions = [
+    { title:"Der Pfad — wie bei Duolingo Schach",
+      text:"Links der Lernpfad mit Einheiten und Stationen, rechts Duo als Coach, Tagesziel und Liga. Im Breitbild passt beides nebeneinander — nichts muss weggewischt werden. Tippe auf START, dann geht es in die Lektion." },
+    { title:"Die Lektion — ein Sequenzer statt Vokabeln",
+      text:"Die Aufgabe ist klein und klar: Kick auf 1, 3, 5, 7 und Clap auf 3 und 7. Tippe die Felder an, höre dir den Loop an und drücke auf Prüfen. Falsche Antwort kostet ein Herz, richtige gibt XP — genau wie bei Duolingo." },
+    { title:"Das Puzzle — Ohr statt Auge",
+      text:"Beim Schach heißt es: Finde den besten Zug. Hier heißt es: Höre die Melodie und spiele sie nach. Ein Puzzle dauert eine Minute und trainiert die wichtigste Fähigkeit im Studio: das Hören." },
+    { title:"Das Duell — eine Partie gegen Duo",
+      text:"Statt einer Schachpartie gibt es ein Studio-Duell: Duo spielt einen Beat vor, du spielst ihn nach. Jede Runde wird der Beat länger. So wächst die Schwierigkeit langsam mit — wie ein Gegner, der stärker wird." },
+    { title:"Der Fortschritt — Rating wie Elo",
+      text:"Serie, Tagesziel, Liga und ein Producer-Rating als Zahl. Die Zahl macht sichtbar, was man sonst nicht sieht: Du wirst besser. Das ist die Motivation, morgen wieder 5 Minuten zu üben." }
+  ];
+  var current = 0;
+  var panels = document.querySelectorAll("[data-panel]");
+  var railBtns = document.querySelectorAll(".rail .navbtn");
+  var tabs = document.querySelectorAll(".screen-tab");
+
+  function showScreen(i){
+    current = (i + panels.length) % panels.length;
+    panels.forEach(function(p){ p.classList.toggle("active", +p.dataset.panel === current); });
+    railBtns.forEach(function(b){ b.classList.toggle("active", +b.dataset.screen === current); });
+    tabs.forEach(function(b){ b.classList.toggle("active", +b.dataset.screen === current); });
+    document.getElementById("capNum").textContent = current + 1;
+    document.getElementById("capTitle").textContent = captions[current].title;
+    document.getElementById("capText").textContent = captions[current].text;
+    if(current !== 1) stopSeq();
+  }
+  railBtns.forEach(function(b){ b.addEventListener("click", function(){ showScreen(+b.dataset.screen); }); });
+  tabs.forEach(function(b){ b.addEventListener("click", function(){ showScreen(+b.dataset.screen); }); });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ showScreen(+b.dataset.goto); });
+  });
+  document.getElementById("prevBtn").addEventListener("click", function(){ showScreen(current - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function(){ showScreen(current + 1); });
+
+  /* ---------- Screen 2: Sequenzer ---------- */
+  var tracks = [
+    { id:"kick", label:"Kick",   color:"#ff4b4b", play:playKick },
+    { id:"clap", label:"Clap",   color:"#1cb0f6", play:playClap },
+    { id:"hat",  label:"Hi-Hat", color:"#ffc800", play:playHat },
+    { id:"bass", label:"Bass",   color:"#ce82ff", play:playBass }
+  ];
+  var steps = 8;
+  var grid = {
+    kick:[false,false,false,false,false,false,false,false],
+    clap:[false,false,false,false,false,false,false,false],
+    hat: [false,true, false,true, false,true, false,true ],
+    bass:[false,false,false,false,false,false,false,false]
+  };
+  var target = {
+    kick:[true,false,true,false,true,false,true,false],
+    clap:[false,false,true,false,false,false,true,false]
+  };
+  var seqEl = document.getElementById("seq");
+  var cellEls = {};
+  (function buildSeq(){
+    var corner = document.createElement("div");
+    corner.className = "corner"; corner.textContent = "Schritt";
+    seqEl.appendChild(corner);
+    for(var s=0;s<steps;s++){
+      var n = document.createElement("div");
+      n.className = "stepnum" + (s%2===0 ? " beat" : "");
+      n.textContent = s+1;
+      seqEl.appendChild(n);
+    }
+    tracks.forEach(function(tr){
+      var lab = document.createElement("div");
+      lab.className = "track-label";
+      lab.innerHTML = '<span class="swatch" style="background:'+tr.color+'"></span>' + tr.label;
+      seqEl.appendChild(lab);
+      cellEls[tr.id] = [];
+      for(var s2=0;s2<steps;s2++){
+        (function(track, step){
+          var c = document.createElement("button");
+          c.type = "button";
+          c.className = "cell" + (step%2===0 ? " beat-start" : "") + (grid[track.id][step] ? " on "+track.id : "");
+          c.dataset.step = step;
+          c.setAttribute("aria-label", track.label + " Schritt " + (step+1));
+          c.setAttribute("aria-pressed", grid[track.id][step] ? "true" : "false");
+          c.addEventListener("click", function(){
+            grid[track.id][step] = !grid[track.id][step];
+            c.classList.toggle("on", grid[track.id][step]);
+            c.classList.toggle(track.id, grid[track.id][step]);
+            c.classList.remove("hint");
+            c.setAttribute("aria-pressed", grid[track.id][step] ? "true" : "false");
+            hideFeedback();
+            if(grid[track.id][step]) track.play();
+          });
+          cellEls[track.id].push(c);
+          seqEl.appendChild(c);
+        })(tr, s2);
+      }
+    });
+  })();
+
+  var bpm = 124, seqTimer = null, seqStep = 0;
+  var playBtn = document.getElementById("playBtn");
+  function seqTick(){
+    seqEl.querySelectorAll(".cell.playing").forEach(function(c){ c.classList.remove("playing"); });
+    tracks.forEach(function(tr){
+      cellEls[tr.id][seqStep].classList.add("playing");
+      if(grid[tr.id][seqStep]) tr.play();
+    });
+    seqStep = (seqStep + 1) % steps;
+  }
+  function startSeq(){
+    audio();
+    stopSeq();
+    seqStep = 0;
+    seqTick();
+    seqTimer = setInterval(seqTick, 60000 / bpm / 2);
+    playBtn.textContent = "■ Stop";
+  }
+  function stopSeq(){
+    if(seqTimer){ clearInterval(seqTimer); seqTimer = null; }
+    seqEl.querySelectorAll(".cell.playing").forEach(function(c){ c.classList.remove("playing"); });
+    playBtn.textContent = "▶ Anhören";
+  }
+  playBtn.addEventListener("click", function(){ seqTimer ? stopSeq() : startSeq(); });
+  function setBpm(v){
+    bpm = Math.max(90, Math.min(150, v));
+    document.getElementById("bpmVal").textContent = bpm;
+    if(seqTimer) startSeq();
+  }
+  document.getElementById("bpmDown").addEventListener("click", function(){ setBpm(bpm - 4); });
+  document.getElementById("bpmUp").addEventListener("click", function(){ setBpm(bpm + 4); });
+
+  document.getElementById("hintBtn").addEventListener("click", function(){
+    Object.keys(target).forEach(function(id){
+      target[id].forEach(function(want, s){
+        if(want && !grid[id][s]) cellEls[id][s].classList.add("hint");
+      });
+    });
+    document.getElementById("tipText").textContent = "Die gestrichelten Felder fehlen noch.";
+  });
+
+  var hearts = 5, lessonDone = false;
+  var fb = document.getElementById("lessonFeedback");
+  function hideFeedback(){ fb.classList.remove("show"); }
+  document.getElementById("checkBtn").addEventListener("click", function(){
+    var kickOk = grid.kick.every(function(v,i){ return v === target.kick[i]; });
+    var clapOk = grid.clap.every(function(v,i){ return v === target.clap[i]; });
+    var icon = document.getElementById("fbIcon");
+    var title = document.getElementById("fbTitle");
+    var text = document.getElementById("fbText");
+    var btn = document.getElementById("fbBtn");
+    fb.classList.add("show");
+    if(kickOk && clapOk){
+      fb.className = "feedback show good";
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#58cc02" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>';
+      title.textContent = "Genau richtig!";
+      text.textContent = lessonDone ? "Der Groove sitzt. Weiter zum Puzzle?" : "Das ist der House-Groove. +10 XP";
+      btn.textContent = "Weiter";
+      btn.onclick = function(){ hideFeedback(); showScreen(2); };
+      if(!lessonDone){
+        lessonDone = true;
+        addXp(10);
+        document.getElementById("lessonProgress").style.width = "70%";
+        playSuccess();
+        if(!seqTimer) startSeq();
+      }
+    } else {
+      fb.className = "feedback show bad";
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#ff4b4b" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      title.textContent = "Fast!";
+      if(!kickOk && !clapOk) text.textContent = "Kick auf 1, 3, 5, 7 — und Clap auf 3 und 7. Der Tipp-Knopf zeigt es dir.";
+      else if(!kickOk) text.textContent = "Die Clap sitzt. Die Kick braucht jeden Beat: 1, 3, 5 und 7 — und sonst nichts.";
+      else text.textContent = "Die Kick sitzt. Die Clap gehört nur auf 3 und 7.";
+      btn.textContent = "Nochmal";
+      btn.onclick = hideFeedback;
+      if(hearts > 1){
+        hearts--;
+        document.getElementById("lessonHearts").textContent = hearts;
+      }
+      playTone(196, 0.3, "sine", 0.3);
+    }
+  });
+
+  /* ---------- Screen 3: Melodie-Puzzle ---------- */
+  var notes = [
+    { name:"C", freq:261.63 }, { name:"D", freq:293.66 }, { name:"E", freq:329.63 },
+    { name:"F", freq:349.23 }, { name:"G", freq:392.00 }, { name:"A", freq:440.00 },
+    { name:"H", freq:493.88 }, { name:"C", freq:523.25 }
+  ];
+  var melodies = [ [0,2,4], [4,2,0], [0,1,2], [5,4,2], [2,4,5] ];
+  var melodyIdx = 0, melodyPos = 0, melodySolved = false;
+  var pianoEl = document.getElementById("piano");
+  var keyEls = [];
+  notes.forEach(function(note, i){
+    var k = document.createElement("button");
+    k.type = "button";
+    k.className = "key";
+    k.setAttribute("aria-label", "Ton " + note.name + (i === 0 ? " tief" : i === notes.length - 1 ? " hoch" : ""));
+    k.innerHTML = "<span>" + note.name + "</span>";
+    k.addEventListener("click", function(){ tapKey(i); });
+    pianoEl.appendChild(k);
+    keyEls.push(k);
+  });
+  [0,1,3,4,5].forEach(function(afterIdx){
+    var b = document.createElement("div");
+    b.className = "black-key";
+    b.style.left = ((afterIdx+1) / notes.length * 100) + "%";
+    pianoEl.appendChild(b);
+  });
+  function flashKey(i, cls){
+    keyEls[i].classList.add(cls);
+    setTimeout(function(){ keyEls[i].classList.remove(cls); }, 320);
+  }
+  function drawDots(){
+    var dots = document.getElementById("melodyDots").children;
+    for(var i=0;i<dots.length;i++){
+      dots[i].className = i < melodyPos ? "filled" : (i === melodyPos && !melodySolved ? "current" : "");
+    }
+  }
+  function setPuzzleStatus(t){ document.getElementById("puzzleStatus").textContent = t; }
+  document.getElementById("listenBtn").addEventListener("click", function(){
+    audio();
+    setPuzzleStatus("Höre zu …");
+    melodies[melodyIdx].forEach(function(noteIdx, i){
+      setTimeout(function(){
+        playTone(notes[noteIdx].freq, 0.5, "triangle", 0.42);
+        flashKey(noteIdx, "pressed");
+        if(i === melodies[melodyIdx].length - 1) setPuzzleStatus("Jetzt du: Spiele die 3 Töne nach.");
+      }, i * 480);
+    });
+  });
+  document.getElementById("melodyHintBtn").addEventListener("click", function(){
+    document.getElementById("melodyHint").textContent =
+      melodies[melodyIdx].map(function(i){ return notes[i].name; }).join(" – ");
+  });
+  function tapKey(i){
+    playTone(notes[i].freq, 0.55, "triangle", 0.42);
+    if(melodySolved){ flashKey(i, "pressed"); return; }
+    if(i === melodies[melodyIdx][melodyPos]){
+      flashKey(i, "good");
+      melodyPos++;
+      drawDots();
+      if(melodyPos === melodies[melodyIdx].length){
+        melodySolved = true;
+        addXp(10); addRating(8);
+        playSuccess();
+        setPuzzleStatus("Richtig! +10 XP und dein Puzzle-Rating steigt. Nächste Melodie kommt …");
+        setTimeout(function(){
+          melodyIdx = (melodyIdx + 1) % melodies.length;
+          melodyPos = 0; melodySolved = false;
+          document.getElementById("melodyHint").textContent = "";
+          drawDots();
+          setPuzzleStatus("Neue Melodie. Drücke auf Anhören.");
+        }, 1600);
+      } else {
+        setPuzzleStatus("Gut! Noch " + (melodies[melodyIdx].length - melodyPos) + " Ton" +
+          (melodies[melodyIdx].length - melodyPos === 1 ? "" : "e") + ".");
+      }
+    } else {
+      flashKey(i, "wrong");
+      melodyPos = 0;
+      drawDots();
+      setPuzzleStatus("Das war ein anderer Ton. Höre noch einmal zu und starte von vorn.");
+    }
+  }
+  drawDots();
+
+  /* ---------- Screen 4: Studio-Duell ---------- */
+  var padSounds = [playKick, playSnare, playHat, function(){ playTone(659.25, 0.4, "square", 0.2); }];
+  var padEls = document.querySelectorAll(".pad");
+  var duel = { round:1, score:0, hearts:3, seq:[], pos:0, accepting:false, timers:[] };
+  function duelSpeech(t){ document.getElementById("duelSpeech").textContent = t; }
+  function duelMeta(){
+    document.getElementById("duelRound").textContent = duel.round;
+    document.getElementById("duelScore").textContent = duel.score;
+    document.getElementById("duelHearts").textContent =
+      "♥".repeat(duel.hearts) + "♡".repeat(3 - duel.hearts);
+  }
+  function flashPad(i){
+    padEls[i].classList.add("lit");
+    padSounds[i]();
+    setTimeout(function(){ padEls[i].classList.remove("lit"); }, 300);
+  }
+  function playDuelSeq(){
+    duel.accepting = false;
+    duel.pos = 0;
+    duelSpeech("Höre zu und merke dir den Beat …");
+    duel.seq.forEach(function(padIdx, i){
+      duel.timers.push(setTimeout(function(){ flashPad(padIdx); }, 600 + i * 560));
+    });
+    duel.timers.push(setTimeout(function(){
+      duel.accepting = true;
+      duelSpeech("Jetzt du! Spiele den Beat nach: " + duel.seq.length + " Schläge.");
+    }, 600 + duel.seq.length * 560));
+  }
+  function startDuelRound(){
+    duel.timers.forEach(clearTimeout);
+    duel.timers = [];
+    var len = 2 + duel.round;
+    duel.seq = [];
+    for(var i=0;i<len;i++) duel.seq.push(Math.floor(Math.random() * 4));
+    duelMeta();
+    playDuelSeq();
+  }
+  document.getElementById("duelStart").addEventListener("click", function(){
+    audio();
+    if(duel.hearts <= 0){ duel.round = 1; duel.score = 0; duel.hearts = 3; }
+    this.textContent = "Runde läuft …";
+    startDuelRound();
+  });
+  padEls.forEach(function(pad){
+    pad.addEventListener("click", function(){
+      var i = +pad.dataset.pad;
+      flashPad(i);
+      if(!duel.accepting) return;
+      if(i === duel.seq[duel.pos]){
+        duel.pos++;
+        if(duel.pos === duel.seq.length){
+          duel.accepting = false;
+          var gained = duel.seq.length * 10;
+          duel.score += gained;
+          addXp(5); addRating(6);
+          duel.round++;
+          duelMeta();
+          duelSpeech("Stark! +" + gained + " Punkte. Runde " + duel.round + " wird länger.");
+          document.getElementById("duelStart").textContent = "Nächste Runde";
+          playSuccess();
+        }
+      } else {
+        duel.accepting = false;
+        duel.hearts--;
+        duelMeta();
+        if(duel.hearts <= 0){
+          duelSpeech("Duell vorbei! Du hast " + duel.score + " Punkte geschafft. Nochmal?");
+          document.getElementById("duelStart").textContent = "Nochmal versuchen";
+        } else {
+          duelSpeech("Knapp daneben — ein Herz weg. Ich spiele den Beat noch einmal.");
+          duel.timers.push(setTimeout(playDuelSeq, 1100));
+        }
+      }
+    });
+  });
+  duelMeta();
+
+  showScreen(0);
+})();
+</script>
+</body>
+</html>
