@@ -41,4 +41,4 @@ Mit diesen Änderungen sähe Claude das Konzept bei etwa 7,5/10.
 ## Spielbarer Prototyp
 „Groove-Taktik Prototyp“: Querformat, echter Ton (Drums, Bass, Flächen, Hall live im Browser). Zwei Aufgabentypen: Fehler-Step in vier Genres (Fehler jedes Mal zufällig) und Mix-Taktik mit Sidechain, Low-Cut, Swing und Hall. Rating mit Verlauf, Puzzle Rush gegen Bot DJ Byte. Training und Rush wurden von Claude automatisch durchgeklickt, keine Fehler.
 Was man ausprobieren soll: Mix-Taktik „Kick geht im Bass unter“ mit Kopfhörern, nach der Lösung Vorher/Nachher umschalten — Spielspaß daran, dass man den Unterschied plötzlich hört und sofort das nächste Puzzle will.
-**Status: Link/Datei Groove-Taktik.html noch nicht bei uns — Mirek muss die Datei oder den freigegebenen Link von Claude hierher schicken, dann tragen wir den Spiel-Link in die Tabelle ein.**
+**Status: HTML-Datei erhalten 21.12.2026 08:36 Uhr (Groove-Taktik.html, 34 KB), abgelegt als `../prototype/Groove-Taktik-claude.html`, Spiel-Link in der Tabelle (bis 23.12.2026).**
