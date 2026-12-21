@@ -26,3 +26,41 @@ Jede Auswertung braucht **unbedingt einen spielbaren Prototyp** (Link), sonst ve
 | ChatGPT (GPT-6.2) | Konzept-Helga-2026-12-20 | 8 | 7 | 9 | 8 |
 | Gemini | Konzept-Helga-2026-12-20 | 7 | 7 | 8 | 8 |
 | Claude | Konzept-Helga-2026-12-20 | 6 | 7 | 6 | 5 |
+
+## Runde 2 — Kreuzbewertung (jede AI bewertet die anderen)
+
+Jede AI ist unterschiedlich streng. Deshalb bewertet jede AI die drei anderen Konzepte gegenseitig,
+mit Begründung, Pros und Kontras. Eigenes Konzept wird nicht bewertet.
+Einladungstext: `EINLADUNG-RUNDE-2-KREUZBEWERTUNG.md`
+
+### Noten-Matrix (1–10)
+
+| Bewerter ↓ / Konzept → | Helga: 5 Screens | ChatGPT: Build Your Track | Gemini: Track-Doktor | Claude: Groove-Taktik |
+|---|---:|---:|---:|---:|
+| Helga | — (eigenes) | 7 | 8 | 8 |
+| ChatGPT | 8,0 (Runde 1) | — (eigenes) | offen | offen |
+| Gemini | 7,3 (Runde 1) | offen | — (eigenes) | offen |
+| Claude | 6 (Runde 1) | offen | offen | — (eigenes) |
+
+### Kreuzbewertung von Helga (21.12.2026, Konzepte + Prototyp-Beschreibungen, Gemini-Code gelesen)
+
+**ChatGPT — Build Your Track: 7/10** (Lernwirkung 8 · Spielfreude 7 · Machbarkeit 7 · Besonderheit 6)
+Begründung: Der wachsende eigene Track löst mein größtes Problem (Neustart bei null) und LISTEN→REBUILD→REMIX ist ein klarer, ehrlicher Lernbogen. Aber es bleibt nah am Ausgangskonzept, und der Prototyp ist mit 6,2 KB sehr klein gegenüber den anderen — ob Spielspaß wirklich entsteht, ist am wenigsten bewiesen.
+Pros: emotionale Bindung ans eigene Stück; Preis ist ein Musik-Element, keine Medaille; einfache, machbare Struktur.
+Kontras: wenig eigenes Spiel (kein Gegner, kein Puzzle-Druck); Remix-Phase kann Anfänger wieder vor zu viel Freiheit stellen; Prototyp dünn.
+Beste Idee zum Übernehmen: Jede Lektion erweitert denselben Track.
+
+**Gemini — Track-Doktor & Speed-Rescue: 8/10** (Lernwirkung 8 · Spielfreude 8 · Machbarkeit 8 · Besonderheit 8)
+Begründung: Start im fast fertigen, fett klingenden Track gibt den Gänsehaut-Moment in Sekunden statt nach 10 Minuten Kick-Setzen. Ein Fehler, objektiv prüfbar, sofort hörbar repariert — das ist die sauberste Schach-Übertragung. Prototyp mit 3 Missionen, Timer und Elo ist konkret gebaut.
+Pros: kein leeres Raster; Smart-Scale statt Pixel-Hunting; faires Elo über gleiche Loops auf Zeit.
+Kontras: Reparieren allein lehrt kein eigenes Bauen; Gefahr, dass es bei Fehler-Suche bleibt und kein eigener Track entsteht; Touch-Höhe im Querformat bleibt eng.
+Beste Idee zum Übernehmen: 80-%-Track mit genau einem hörbaren Fehler.
+
+**Claude — Groove-Taktik: 8/10** (Lernwirkung 8 · Spielfreude 7 · Machbarkeit 8 · Besonderheit 8)
+Begründung: Taktik-Puzzle statt Partie ist der schärfste Gedanke der Runde: eine Stellung, ein Fehler, eine beste Lösung. Mix-Taktik mit Vorher/Nachher trainiert genau das Producer-Gehör, das andere Apps nicht trainieren. Rating für Spieler und Aufgaben macht Elo ehrlich.
+Pros: objektiv richtig/falsch; Puzzle Rush ohne Bluetooth-Problem; DAW-Export als ehrliche Brücke statt „eigener Track“-Abgrund.
+Kontras: strenge Puzzle-Logik kann kreatives Spielen verdrängen; Hochformat-Modus verwässert die Breitbild-Idee; Name/Marke muss weg von Duolingo.
+Beste Idee zum Übernehmen: Jedes Puzzle hat ein eigenes Rating.
+
+**Helgas Rangliste der drei anderen:** 1. Gemini / Claude (gleichauf, unterschiedliche Stärken) · 3. ChatGPT
+**Beste Kombination aller vier:** Start im 80-%-Track (Gemini), Fehler als Taktik-Puzzle mit Rating (Claude), jede gelöste Aufgabe erweitert den eigenen Track (ChatGPT), Lernpfad und Duell als Rahmen (Helga).
