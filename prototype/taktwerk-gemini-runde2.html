@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TAKTWERK — Groove-Taktik &amp; Track-Studio</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --chassis: #1a1d26;
+      --panel: #222633;
+      --border: #31374a;
+      --ink: #f4f1ea;
+      --muted: #98a0b3;
+      --amber: #f59e0b;
+      --amber-d: #b87300;
+      --teal: #14b8a6;
+      --teal-d: #0d8275;
+      --red: #ef4444;
+      --red-d: #b52424;
+      --ivory: #e6dfd3;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Top Hardware Bar */
+    header {
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: #151820;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #161105;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      padding: 6px 11px;
+      min-height: 34px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--ink);
+      border-color: var(--border);
+      border-bottom-color: var(--amber);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .sep { color: #3c4357; }
+    .c-amber { color: var(--amber); }
+    .c-teal { color: var(--teal); }
+    .c-red { color: var(--red); }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 32% 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--chassis);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      min-height: 40px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 80ms ease, filter 110ms ease;
+    }
+
+    button:active:not(:disabled) { transform: translateY(2px); }
+    button:disabled { opacity: 0.4; cursor: default; }
+
+    .btn-amber { background: var(--amber); color: #191103; border-bottom: 3px solid var(--amber-d); }
+    .btn-teal { background: var(--teal); color: #041917; border-bottom: 3px solid var(--teal-d); }
+    .btn-red { background: var(--red); color: #fff; border-bottom: 3px solid var(--red-d); }
+    .btn-dark { background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-bottom: 3px solid #12151d; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+    /* Home / Path Screen */
+    .home-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 12px;
+    }
+
+    .path-nodes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .node-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid #12141c;
+      border-radius: 14px;
+      padding: 12px 10px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--ink);
+      white-space: normal;
+    }
+
+    .node-btn.done { border-color: var(--teal); }
+    .node-btn.current { border-color: var(--amber); background: #26221b; }
+
+    .node-idx { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .node-title { font-size: 14px; font-weight: 900; margin: 4px 0 2px; }
+    .node-desc { font-size: 11px; color: var(--muted); line-height: 1.3; font-weight: 500; }
+
+    .chess-map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 11.5px;
+    }
+
+    .chess-map div {
+      background: #14171f;
+      border: 1px solid #262b3a;
+      border-radius: 10px;
+      padding: 7px 9px;
+      line-height: 1.3;
+    }
+
+    .chess-map strong { display: block; color: var(--amber); font-size: 11px; }
+
+    /* Coach Box */
+    .coach-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .speech {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .speech.ok { border-color: var(--teal); background: #142826; }
+    .speech.bad { border-color: var(--red); background: #2b171b; }
+
+    .explain {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 7px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    /* Instrument Canvas */
+    .stage-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .stage-hdr h2 { margin: 0; font-size: 15px; font-weight: 900; }
+    .stage-hdr p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    .stage-mid {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Sequencer Grid (8 or 16 steps) */
+    .seq-grid { display: flex; flex-direction: column; gap: 6px; }
+    .seq-row { display: grid; gap: 5px; align-items: center; }
+    .seq-8 { grid-template-columns: 56px repeat(8, 1fr); }
+    .seq-16 { grid-template-columns: 56px repeat(16, 1fr); }
+
+    .s-num { text-align: center; font-size: 10px; color: #677087; font-weight: 700; }
+    .s-num.beat { color: var(--ivory); }
+    .s-num.now { color: var(--amber); }
+
+    .t-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .t-lbl.focus { color: var(--amber); }
+
+    .pad {
+      min-height: 44px;
+      padding: 0;
+      border-radius: 8px;
+      background: #222634;
+      border-bottom: 3px solid #13161f;
+    }
+
+    .pad.beat { background: #292f40; }
+    .pad.locked { opacity: 0.65; cursor: default; }
+    .pad.on-k { background: var(--amber); border-bottom-color: var(--amber-d); }
+    .pad.on-s { background: var(--teal); border-bottom-color: var(--teal-d); }
+    .pad.on-h { background: var(--ivory); border-bottom-color: #a69f93; }
+    .pad.now { outline: 2px solid #fff; outline-offset: -2px; }
+    .pad.err-mark { box-shadow: inset 0 0 0 2px var(--red); }
+    .pad.ok-mark { box-shadow: inset 0 0 0 2px var(--teal); }
+
+    /* Bass 4-Beat Grid */
+    .bass-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .bar-slot {
+      background: #151821;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .bar-slot.selected { border-color: var(--amber); background: #26221b; }
+    .bar-slot.now { box-shadow: 0 0 0 2px var(--teal); }
+    .bar-note { font-size: 21px; font-weight: 900; margin: 4px 0 2px; }
+
+    .note-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .note-key { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .note-key small { font-size: 10px; font-weight: 600; opacity: 0.78; }
+
+    /* Mix / Filter Active Controls */
+    .viz-box {
+      background: #12151d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .viz-svg { width: 100%; height: 92px; display: block; }
+
+    .slider-wrap {
+      background: #151821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      height: 24px;
+      cursor: pointer;
+    }
+
+    /* A/B Toggle */
+    .ab-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .ab-btn {
+      min-height: 34px;
+      border-radius: 0;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      background: var(--panel);
+      color: var(--muted);
+    }
+
+    .ab-btn.active { background: var(--ink); color: #12141b; }
+
+    /* Final Own Track Mixer */
+    .track-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .lane-card {
+      background: #151821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lane-card.muted { opacity: 0.45; }
+
+    /* Portrait Hint */
+    .portrait-tip {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 16, 22, 0.96);
+      z-index: 60;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    @media (orientation: portrait) and (max-width: 640px) {
+      .portrait-tip.on { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="portraitTip" class="portrait-tip on">
+    <h2 style="margin:0">Handy quer drehen (Breitbild)</h2>
+    <p style="margin:0;color:var(--muted);max-width:300px;font-size:13.5px">
+      TAKTWERK ist für Querformat gebaut: links Coach &amp; Diagnose, rechts Sequenzer und Regler unter beiden Daumen.
+    </p>
+    <button class="btn-amber" onclick="document.getElementById('portraitTip').classList.remove('on')">
+      Trotzdem hier öffnen
+    </button>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-mark">T</span>
+        <span>TAKTWERK</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Modi">
+        <button id="tabHome" class="tab-btn active" onclick="openHome()">Pfad</button>
+        <button id="tabRush" class="tab-btn" onclick="startRush()">Puzzle Rush</button>
+        <button id="tabStudio" class="tab-btn" onclick="openStudio()">Dein Track</button>
+      </nav>
+
+      <div class="hud mono">
+        <span id="hudExtra" class="c-teal"></span>
+        <span class="c-amber">ELO <span id="eloVal">1000</span></span>
+        <span class="sep">·</span>
+        <span id="heartsVal" class="c-red">♥♥♥</span>
+      </div>
+    </header>
+
+    <main id="view"></main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL WEB AUDIO ENGINE (Lookahead Scheduler + Offline WAV Export)
+    // =========================================================================
+    let ac = null;
+    let noiseBuf = null;
+
+    function ensureAudio() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ac = new AC();
+        noiseBuf = makeNoiseBuffer(ac);
+      }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    }
+
+    function makeNoiseBuffer(ctx) {
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function synthKick(ctx, dest, t, vol = 0.92) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(148, t);
+      o.frequency.exponentialRampToValueAtTime(44, t + 0.09);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g).connect(dest);
+      o.start(t); o.stop(t + 0.27);
+    }
+
+    function synthSnare(ctx, dest, nb, t, vol = 0.58) {
+      const s = ctx.createBufferSource(); s.buffer = nb;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1850, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(vol, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      s.connect(bp).connect(ng).connect(dest);
+      s.start(t); s.stop(t + 0.16);
+
+      const o = ctx.createOscillator(), bg = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(205, t);
+      o.frequency.exponentialRampToValueAtTime(112, t + 0.07);
+      bg.gain.setValueAtTime(vol * 0.72, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.connect(bg).connect(dest);
+      o.start(t); o.stop(t + 0.11);
+    }
+
+    function synthHat(ctx, dest, nb, t, open = false, vol = 0.26) {
+      const s = ctx.createBufferSource(); s.buffer = nb;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(open ? 6300 : 8200, t);
+      const g = ctx.createGain();
+      const dur = open ? 0.13 : 0.04;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      s.connect(hp).connect(g).connect(dest);
+      s.start(t); s.stop(t + dur + 0.02);
+    }
+
+    function synthBass(ctx, dest, freq, t, dur, cutoff = 640, duckDepth = 0.25) {
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(freq, t);
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(cutoff, t);
+      f.Q.setValueAtTime(2.8, t);
+      const startGain = Math.max(0.02, 0.32 * (1 - duckDepth * 0.85));
+      g.gain.setValueAtTime(startGain, t);
+      g.gain.linearRampToValueAtTime(0.32, t + Math.min(0.11, dur * 0.55));
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(f).connect(g).connect(dest);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+
+    // F-Moll Chord Pad (F3=174.61, As3=207.65, C4=261.63) with optional low-end mud
+    function synthPad(ctx, dest, t, dur, lpHz = 1800, hpHz = 180, duckDepth = 0.2, muddy = false) {
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(hpHz, t);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(lpHz, t); lp.Q.setValueAtTime(2.2, t);
+      const g = ctx.createGain();
+      const startG = Math.max(0.02, 0.15 * (1 - duckDepth * 0.85));
+      g.gain.setValueAtTime(startG, t);
+      g.gain.linearRampToValueAtTime(0.15, t + Math.min(0.14, dur * 0.4));
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      hp.connect(lp).connect(g).connect(dest);
+
+      [174.61, 207.65, 261.63].forEach(hz => {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(hz, t);
+        o.connect(hp);
+        o.start(t); o.stop(t + dur + 0.03);
+      });
+
+      if (muddy) {
+        [68, 92, 114].forEach(hz => {
+          const m = ctx.createOscillator(), mg = ctx.createGain();
+          m.type = 'sawtooth'; m.frequency.setValueAtTime(hz, t);
+          mg.gain.setValueAtTime(0.55, t);
+          m.connect(mg).connect(hp);
+          m.start(t); m.stop(t + dur + 0.03);
+        });
+      }
+    }
+
+    function playChime(ok) {
+      const ctx = ensureAudio(), t = ctx.currentTime;
+      const seq = ok ? [349.23, 415.30, 523.25, 698.46] : [207.65, 174.61];
+      seq.forEach((hz, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = ok ? 'triangle' : 'sawtooth';
+        o.frequency.setValueAtTime(hz, t + i * 0.065);
+        g.gain.setValueAtTime(0.15, t + i * 0.065);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.24);
+        o.connect(g).connect(ctx.destination);
+        o.start(t + i * 0.065); o.stop(t + i * 0.065 + 0.26);
+      });
+    }
+
+    // =========================================================================
+    // 2. KORREKTE F-MOLL MUSIKTHEORIE & ZUFALLS-PUZZLE-GENERATOREN
+    // =========================================================================
+    // F-Moll korrekt auf Deutsch: F, G, As, B, C, Des, Es
+    const F_MINOR_NOTES = [
+      { name: 'F2',  freq: 87.31,  inScale: true,  role: 'Grundton (F-Moll)' },
+      { name: 'As2', freq: 103.83, inScale: true,  role: 'Kl. Terz (F-Moll)' },
+      { name: 'B2',  freq: 116.54, inScale: true,  role: 'Quarte (F-Moll)' },
+      { name: 'C3',  freq: 130.81, inScale: true,  role: 'Quinte (F-Moll)' },
+      { name: 'Es2', freq: 77.78,  inScale: true,  role: 'Kl. Septime (F-Moll)' }
+    ];
+
+    const CLASH_NOTES = [
+      { name: 'Fis2', freq: 92.50,  inScale: false, role: 'Reibung (außerhalb)' },
+      { name: 'H2',   freq: 123.47, inScale: false, role: 'Tritonus (außerhalb)' },
+      { name: 'E2',   freq: 82.41,  inScale: false, role: 'Leitton-Reibung' }
+    ];
+
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+    function generateGroovePuzzle(stepsCount = 8, ratingBase = 920) {
+      const templates8 = [
+        { genre: 'House', bpm: 124, kick: [0,2,4,6], snare: [2,6], hat: [1,3,5,7], focus: 'snare' },
+        { genre: 'Electro', bpm: 120, kick: [0,2,4,6], snare: [2,6], hat: [0,1,3,5,7], focus: 'kick' }
+      ];
+      const templates16 = [
+        { genre: 'House', bpm: 124, kick: [0,4,8,12], snare: [4,12], hat: [2,6,10,14], focus: 'snare' },
+        { genre: 'Breakbeat', bpm: 128, kick: [0,6,10], snare: [4,12], hat: [0,2,4,6,8,10,12,14], focus: 'snare' }
+      ];
+
+      const tpl = pick(stepsCount === 8 ? templates8 : templates16);
+      const target = {
+        kick: Array(stepsCount).fill(0),
+        snare: Array(stepsCount).fill(0),
+        hat: Array(stepsCount).fill(0)
+      };
+      tpl.kick.forEach(i => target.kick[i] = 1);
+      tpl.snare.forEach(i => target.snare[i] = 1);
+      tpl.hat.forEach(i => target.hat[i] = 1);
+
+      const activeIdxs = tpl[tpl.focus];
+      const wrongFrom = pick(activeIdxs);
+      const candidates = [];
+      for (let i = 0; i < stepsCount; i++) {
+        if (!activeIdxs.includes(i) && Math.abs(i - wrongFrom) <= 2) candidates.push(i);
+      }
+      const wrongTo = pick(candidates.length ? candidates : [1]);
+
+      const user = {
+        kick: [...target.kick],
+        snare: [...target.snare],
+        hat: [...target.hat]
+      };
+      user[tpl.focus][wrongFrom] = 0;
+      user[tpl.focus][wrongTo] = 1;
+
+      const labelFocus = tpl.focus === 'snare' ? 'Snare' : 'Kick';
+      return {
+        kind: 'groove',
+        rating: ratingBase + Math.floor(Math.random() * 90),
+        stepsCount,
+        genre: tpl.genre,
+        bpm: tpl.bpm,
+        focus: tpl.focus,
+        wrongFrom,
+        wrongTo,
+        target,
+        initial: { kick: [...user.kick], snare: [...user.snare], hat: [...user.hat] },
+        user,
+        symptom: `Im ${tpl.genre}-Groove stolpert die ${labelFocus} und reißt den Fluss auf. Finde den verschobenen Schlag und setze ihn sauber zurück.`
+      };
+    }
+
+    function generateBassPuzzle(ratingBase = 1040) {
+      const baseProg = [
+        F_MINOR_NOTES[0], // F2
+        F_MINOR_NOTES[1], // As2
+        F_MINOR_NOTES[3], // C3
+        F_MINOR_NOTES[4]  // Es2
+      ];
+      const brokenBeat = Math.floor(Math.random() * 4);
+      const clash = pick(CLASH_NOTES);
+      const correctNote = baseProg[brokenBeat];
+      const altCorrect = pick(F_MINOR_NOTES.filter(n => n.name !== correctNote.name));
+      const altClash = pick(CLASH_NOTES.filter(n => n.name !== clash.name));
+
+      const slots = baseProg.map((n, idx) => idx === brokenBeat ? { ...clash } : { ...n });
+      const initialSlots = slots.map(s => ({ ...s }));
+      const options = shuffle([correctNote, altCorrect, clash, altClash]);
+
+      return {
+        kind: 'bass',
+        rating: ratingBase + Math.floor(Math.random() * 110),
+        bpm: 124,
+        brokenBeat,
+        selectedBeat: 0,
+        targetNote: correctNote,
+        initialSlots,
+        slots,
+        options,
+        symptom: 'Ein Takt im Bass reibt sich schräg am F-Moll-Akkord. Höre genau hin, wähle den betroffenen Takt und stimme ihn sauber ab.'
+      };
+    }
+
+    function generateMixPuzzle(ratingBase = 1140) {
+      const variants = [
+        {
+          subKind: 'mud',
+          title: 'Mix-Taktik: Tiefen-Matsch aufräumen',
+          paramLabel: 'Pad High-Pass (Low Cut)',
+          unit: 'Hz',
+          min: 30, max: 360, step: 10,
+          initialVal: 35,
+          targetVal: 210,
+          check: v => v >= 150 && v <= 300,
+          symptom: 'Unten rum wummert und matscht das Pad gegen die Kick. Ziehe den Regler nach Gehör so weit auf, bis der Bassbereich wieder klar atmet.',
+          why: 'Ein High-Pass-Filter auf dem Pad entfernt unnötige Sub-Frequenzen und lässt Platz für Kick und Bass.'
+        },
+        {
+          subKind: 'cutoff',
+          title: 'Mix-Taktik: Geschlossenen Drop öffnen',
+          paramLabel: 'Synth Low-Pass Cutoff',
+          unit: 'Hz',
+          min: 220, max: 3400, step: 40,
+          initialVal: 300,
+          targetVal: 2300,
+          check: v => v >= 1650 && v <= 3100,
+          symptom: 'Der Synth steckt dumpf hinter einer Wand fest und bremst den Drop. Öffne den Filter nach Gehör passend zum Ziel-Sound.',
+          why: 'Durch Öffnen des Low-Pass-Filters kommen die Obertöne zurück — genau das erzeugt die Energie im Drop.'
+        },
+        {
+          subKind: 'sidechain',
+          title: 'Mix-Taktik: Kick aus dem Bass befreien',
+          paramLabel: 'Sidechain-Ducking',
+          unit: '%',
+          min: 0, max: 100, step: 5,
+          initialVal: 0,
+          targetVal: 80,
+          check: v => v >= 55 && v <= 95,
+          symptom: 'Die Kick geht im durchlaufenden Bass unter — nichts pumpt. Dosiere den Eingriff nach Gehör, bis die Kick sauber durchschlägt.',
+          why: 'Sidechain-Ducking senkt Bass und Pad genau im Moment des Kick-Schlags ab — der klassische Club-Pump.'
+        }
+      ];
+
+      const v = pick(variants);
+      return {
+        kind: 'mix',
+        rating: ratingBase + Math.floor(Math.random() * 120),
+        bpm: 124,
+        ...v,
+        val: v.initialVal
+      };
+    }
+
+    // =========================================================================
+    // 3. APP STATE & ZWEISEITIGES ELO (steigt UND fällt!)
+    // =========================================================================
+    const S = {
+      screen: 'home', // home | path | rush | studio
+      elo: 1000,
+      eloHist: [1000],
+      hearts: 3,
+      maxHearts: 3,
+      pathDone: { drums: false, bass: false, mix: false },
+      activePathStage: 'drums',
+      myTrack: {
+        bpm: 124,
+        drums: { kick: [1,0,1,0,1,0,1,0], snare: [0,0,1,0,0,0,1,0], hat: [0,1,0,1,0,1,0,1] },
+        bass: [F_MINOR_NOTES[0], F_MINOR_NOTES[1], F_MINOR_NOTES[3], F_MINOR_NOTES[4]],
+        mix: { lpHz: 2200, hpHz: 200, duck: 0.75 },
+        mute: { drums: false, bass: false, pad: false }
+      },
+      puzzle: null,
+      phase: 'solve', // solve | solved | remix | gameover
+      lastResult: null,
+      abView: 'after', // before | after
+      rush: null,
+      rushBest: 0,
+      playing: false,
+      targetPreview: false,
+      step: -1
+    };
+
+    let seqTimer = null;
+
+    function updateElo(win, puzzleRating) {
+      const expected = 1 / (1 + Math.pow(10, (puzzleRating - S.elo) / 400));
+      let delta = Math.round(32 * ((win ? 1 : 0) - expected));
+      if (delta === 0) delta = win ? 2 : -2;
+      S.elo = Math.max(400, S.elo + delta);
+      S.eloHist.push(S.elo);
+      if (S.eloHist.length > 24) S.eloHist.shift();
+      refreshHud();
+      return delta;
+    }
+
+    function refreshHud() {
+      document.getElementById('eloVal').textContent = S.elo;
+      const h = S.rush ? (3 - S.rush.strikes) : S.hearts;
+      document.getElementById('heartsVal').textContent = '♥'.repeat(Math.max(0, h)) + '♡'.repeat(Math.max(0, 3 - h));
+      document.getElementById('tabHome').classList.toggle('active', S.screen === 'home' || S.screen === 'path');
+      document.getElementById('tabRush').classList.toggle('active', S.screen === 'rush');
+      document.getElementById('tabStudio').classList.toggle('active', S.screen === 'studio');
+
+      const ex = document.getElementById('hudExtra');
+      if (S.rush && S.screen === 'rush') {
+        const m = Math.floor(S.rush.left / 60), s = String(S.rush.left % 60).padStart(2, '0');
+        ex.textContent = `RUSH ${m}:${s} · ${S.rush.score} Pkt · `;
+      } else {
+        const count = Object.values(S.pathDone).filter(Boolean).length;
+        ex.textContent = `Spuren ${count}/3 · `;
+      }
+    }
+
+    // =========================================================================
+    // 4. LOOKAHEAD TRANSPORT ENGINE
+    // =========================================================================
+    function stopAudio() {
+      if (seqTimer) clearInterval(seqTimer);
+      seqTimer = null;
+      S.playing = false;
+      S.targetPreview = false;
+      S.step = -1;
+      updatePlayButtons();
+      highlightPlayhead();
+    }
+
+    function startAudio(previewTarget = false) {
+      const ctx = ensureAudio();
+      stopAudio();
+      S.playing = true;
+      S.targetPreview = previewTarget;
+      updatePlayButtons();
+
+      const p = S.puzzle;
+      const bpm = (S.screen === 'studio') ? S.myTrack.bpm : (p ? p.bpm : 124);
+      const isEight = (S.screen === 'studio') || (p && p.kind === 'groove' && p.stepsCount === 8);
+      const totalSteps = isEight ? 8 : 16;
+      const stepDur = isEight ? (60 / bpm / 2) : (60 / bpm / 4);
+
+      let stepIdx = 0;
+      let nextTime = ctx.currentTime + 0.04;
+      let previewLeft = previewTarget ? totalSteps : Infinity;
+
+      seqTimer = setInterval(() => {
+        while (nextTime < ctx.currentTime + 0.11) {
+          const s = stepIdx;
+          scheduleStep(ctx, ctx.destination, noiseBuf, s, nextTime, stepDur, previewTarget);
+
+          const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);
+          setTimeout(() => {
+            if (!S.playing) return;
+            S.step = s;
+            highlightPlayhead();
+          }, delay);
+
+          nextTime += stepDur;
+          stepIdx = (stepIdx + 1) % totalSteps;
+
+          if (previewTarget) {
+            previewLeft--;
+            if (previewLeft <= 0) {
+              setTimeout(() => stopAudio(), delay + 140);
+              clearInterval(seqTimer);
+              seqTimer = null;
+              break;
+            }
+          }
+        }
+      }, 25);
+    }
+
+    function scheduleStep(ctx, dest, nb, s, t, stepDur, previewTarget) {
+      if (S.screen === 'studio') {
+        const mt = S.myTrack;
+        if (!mt.mute.drums) {
+          if (mt.drums.kick[s]) synthKick(ctx, dest, t, 0.92);
+          if (mt.drums.snare[s]) synthSnare(ctx, dest, nb, t, 0.56);
+          if (mt.drums.hat[s]) synthHat(ctx, dest, nb, t, s % 2 === 1, 0.25);
+        }
+        const bar = Math.floor(s / 2);
+        if (!mt.mute.bass) {
+          synthBass(ctx, dest, mt.bass[bar].freq, t, stepDur * 0.92, mt.mix.lpHz * 0.65, mt.mix.duck);
+        }
+        if (!mt.mute.pad && s % 2 === 0) {
+          synthPad(ctx, dest, t, stepDur * 1.95, mt.mix.lpHz, mt.mix.hpHz, mt.mix.duck, false);
+        }
+        return;
+      }
+
+      const p = S.puzzle;
+      if (!p) return;
+
+      const useBefore = S.phase === 'solved' && S.abView === 'before';
+      const useTarget = previewTarget || (S.phase === 'solved' && S.abView === 'after');
+
+      if (p.kind === 'groove') {
+        const g = useBefore ? p.initial : (useTarget ? p.target : p.user);
+        if (g.kick[s]) synthKick(ctx, dest, t, 0.92);
+        if (g.snare[s]) synthSnare(ctx, dest, nb, t, 0.56);
+        if (g.hat[s]) synthHat(ctx, dest, nb, t, p.stepsCount === 8 ? (s % 2 === 1) : (s % 4 === 2), 0.26);
+        const div = p.stepsCount === 8 ? 2 : 4;
+        if (s % div === 0) {
+          const bIdx = Math.floor(s / div);
+          synthBass(ctx, dest, S.myTrack.bass[bIdx].freq, t, stepDur * (div * 0.9), 540, 0.35);
+          synthPad(ctx, dest, t, stepDur * (div * 0.95), 1450, 200, 0.3, false);
+        }
+      } else if (p.kind === 'bass') {
+        if (s % 4 === 0) synthKick(ctx, dest, t, 0.9);
+        if (s === 4 || s === 12) synthSnare(ctx, dest, nb, t, 0.52);
+        if (s % 4 === 2) synthHat(ctx, dest, nb, t, true, 0.24);
+        if (s % 4 === 0) synthPad(ctx, dest, t, stepDur * 3.85, 1650, 210, 0.4, false);
+        if (s % 4 === 0 || s % 4 === 2) {
+          const bar = Math.floor(s / 4);
+          let note = p.slots[bar];
+          if (useBefore) note = p.initialSlots[bar];
+          else if (previewTarget && bar === p.brokenBeat) note = p.targetNote;
+          synthBass(ctx, dest, note.freq, t, stepDur * 1.85, 760, s % 4 === 0 ? 0.35 : 0.1);
+        }
+      } else if (p.kind === 'mix') {
+        if (s % 4 === 0) synthKick(ctx, dest, t, 0.92);
+        if (s === 4 || s === 12) synthSnare(ctx, dest, nb, t, 0.54);
+        if (s % 4 === 2) synthHat(ctx, dest, nb, t, true, 0.25);
+
+        const activeVal = useBefore ? p.initialVal : (previewTarget ? p.targetVal : p.val);
+        let lpHz = 2100, hpHz = 200, duck = 0.65, muddy = false;
+        if (p.subKind === 'mud') { hpHz = activeVal; muddy = true; }
+        if (p.subKind === 'cutoff') { lpHz = activeVal; }
+        if (p.subKind === 'sidechain') { duck = activeVal / 100; }
+
+        if (s % 4 === 0) synthPad(ctx, dest, t, stepDur * 3.9, lpHz, hpHz, duck, muddy);
+        if (s % 2 === 0) {
+          const bar = Math.floor(s / 4);
+          synthBass(ctx, dest, S.myTrack.bass[bar].freq, t, stepDur * 1.85, Math.min(1800, lpHz * 0.8), s % 4 === 0 ? duck : duck * 0.2);
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (S.playing) stopAudio();
+      else startAudio(false);
+    }
+
+    function updatePlayButtons() {
+      const btn = document.getElementById('playBtn');
+      if (!btn) return;
+      btn.textContent = S.playing ? (S.targetPreview ? '🔊 Ziel läuft…' : '■ Stop') : '▶ Loop Play';
+      btn.className = S.playing ? (S.targetPreview ? 'btn-dark' : 'btn-red') : 'btn-teal';
+    }
+
+    function highlightPlayhead() {
+      document.querySelectorAll('[data-pstep]').forEach(el => {
+        el.classList.toggle('now', Number(el.dataset.pstep) === S.step);
+      });
+      document.querySelectorAll('[data-pbar]').forEach(el => {
+        const div = (S.screen === 'studio') ? 2 : 4;
+        el.classList.toggle('now', S.step >= 0 && Math.floor(S.step / div) === Number(el.dataset.pbar));
+      });
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, CHECK, OPTIONALER REMIX & PUZZLE RUSH
+    // =========================================================================
+    function openHome() {
+      stopAudio();
+      stopRushTimer();
+      S.rush = null;
+      S.screen = 'home';
+      render();
+    }
+
+    function openPathStage(stageKey) {
+      stopAudio();
+      stopRushTimer();
+      S.rush = null;
+      S.screen = 'path';
+      S.activePathStage = stageKey;
+      S.hearts = S.maxHearts;
+      S.phase = 'solve';
+      S.lastResult = null;
+      S.abView = 'after';
+
+      if (stageKey === 'drums') S.puzzle = generateGroovePuzzle(8, 920);
+      else if (stageKey === 'bass') S.puzzle = generateBassPuzzle(1040);
+      else S.puzzle = generateMixPuzzle(1140);
+
+      render();
+    }
+
+    function openStudio() {
+      stopAudio();
+      stopRushTimer();
+      S.rush = null;
+      S.screen = 'studio';
+      render();
+    }
+
+    function stopRushTimer() {
+      if (S.rush && S.rush.iv) clearInterval(S.rush.iv);
+    }
+
+    function startRush() {
+      stopAudio();
+      stopRushTimer();
+      S.screen = 'rush';
+      S.rush = { left: 90, score: 0, strikes: 0, iv: null };
+      S.rush.iv = setInterval(() => {
+        if (!S.rush) return;
+        S.rush.left--;
+        refreshHud();
+        if (S.rush.left <= 0) finishRush('Zeit abgelaufen');
+      }, 1000);
+      loadNextRushPuzzle();
+    }
+
+    function loadNextRushPuzzle() {
+      stopAudio();
+      S.phase = 'solve';
+      S.lastResult = null;
+      S.abView = 'after';
+      const difficulty = 880 + S.rush.score * 65;
+      const roll = S.rush.score % 3;
+      if (roll === 0) S.puzzle = generateGroovePuzzle(16, difficulty);
+      else if (roll === 1) S.puzzle = generateBassPuzzle(difficulty);
+      else S.puzzle = generateMixPuzzle(difficulty);
+      render();
+    }
+
+    function finishRush(reason) {
+      stopAudio();
+      stopRushTimer();
+      S.rushBest = Math.max(S.rushBest, S.rush.score);
+      S.phase = 'gameover';
+      S.lastResult = { ok: S.rush.score >= 3, delta: 0, msg: `${reason}! Gelöste Taktik-Puzzles: ${S.rush.score} (Rekord: ${S.rushBest}).` };
+      render();
+    }
+
+    function checkSolution() {
+      const p = S.puzzle;
+      if (!p || S.phase !== 'solve') return;
+      ensureAudio();
+
+      let ok = false;
+      if (p.kind === 'groove') {
+        ok = p.user[p.focus].every((v, i) => v === p.target[p.focus][i]);
+      } else if (p.kind === 'bass') {
+        ok = p.slots.every(s => s.inScale);
+      } else if (p.kind === 'mix') {
+        ok = p.check(p.val);
+      }
+
+      const delta = updateElo(ok, p.rating);
+      playChime(ok);
+
+      if (ok) {
+        S.phase = 'solved';
+        S.abView = 'after';
+
+        if (S.screen === 'path') {
+          if (S.activePathStage === 'drums') {
+            S.pathDone.drums = true;
+            S.myTrack.drums = {
+              kick: [...p.user.kick],
+              snare: [...p.user.snare],
+              hat: [...p.user.hat]
+            };
+          } else if (S.activePathStage === 'bass') {
+            S.pathDone.bass = true;
+            S.myTrack.bass = p.slots.map(s => ({ ...s }));
+          } else if (S.activePathStage === 'mix') {
+            S.pathDone.mix = true;
+            if (p.subKind === 'mud') S.myTrack.mix.hpHz = p.val;
+            if (p.subKind === 'cutoff') S.myTrack.mix.lpHz = p.val;
+            if (p.subKind === 'sidechain') S.myTrack.mix.duck = p.val / 100;
+          }
+          S.lastResult = {
+            ok: true,
+            delta,
+            msg: `Sauber gelöst (${delta > 0 ? '+' : ''}${delta} ELO)! Diese Spur ist jetzt in deinem Track gespeichert. Nutze oben Vorher/Nachher zum Vergleichen.`
+          };
+        } else if (S.screen === 'rush') {
+          S.rush.score++;
+          S.lastResult = {
+            ok: true,
+            delta,
+            msg: `Treffer! +1 Punkt (${delta > 0 ? '+' : ''}${delta} ELO). Nächstes Puzzle kommt gleich…`
+          };
+          render();
+          setTimeout(() => { if (S.screen === 'rush' && S.phase === 'solved') loadNextRushPuzzle(); }, 1350);
+          return;
+        }
+      } else {
+        if (S.screen === 'rush') {
+          S.rush.strikes++;
+          if (S.rush.strikes >= 3) {
+            finishRush('3 Fehler');
+            return;
+          }
+          S.lastResult = {
+            ok: false,
+            delta,
+            msg: `Daneben (${delta} ELO, Fehler ${S.rush.strikes}/3). Hör nochmal über „Ziel hören“ gegen!`
+          };
+        } else {
+          S.hearts = Math.max(0, S.hearts - 1);
+          if (S.hearts === 0) {
+            stopAudio();
+            S.phase = 'gameover';
+            S.lastResult = {
+              ok: false,
+              delta,
+              msg: `Alle 3 Herzen weg (${delta} ELO). Keine Sorge — starte einfach eine neue zufällige Aufgabe!`
+            };
+          } else {
+            S.lastResult = {
+              ok: false,
+              delta,
+              msg: `Noch nicht sauber (${delta} ELO). Nutze „Ziel hören“ und achte genau auf das Symptom.`
+            };
+          }
+        }
+      }
+      render();
+    }
+
+    // Optionaler Remix MIT echten musikalischen Regeln
+    function enterOptionalRemix() {
+      S.phase = 'remix';
+      S.lastResult = null;
+      render();
+    }
+
+    function saveRemix() {
+      const p = S.puzzle;
+      ensureAudio();
+      let valid = false, reason = '';
+
+      if (p.kind === 'groove') {
+        const downbeatIntact = p.user.kick[0] === 1;
+        const snareIntact = p.user.snare.some(Boolean);
+        const changed = p.user.hat.some((v, i) => v !== p.target.hat[i]) || p.user.kick.some((v, i) => v !== p.target.kick[i]);
+        if (!downbeatIntact || !snareIntact) reason = 'Remix-Regel: Beat 1 (Kick) und mind. eine Snare müssen als Fundament stehen bleiben!';
+        else if (!changed) reason = 'Setze mindestens eine eigene Variation bei Hi-Hat oder Kick (oder klicke „Überspringen“).';
+        else {
+          valid = true;
+          S.myTrack.drums = { kick: [...p.user.kick], snare: [...p.user.snare], hat: [...p.user.hat] };
+        }
+      } else if (p.kind === 'bass') {
+        const allInScale = p.slots.every(s => s.inScale);
+        const distinct = new Set(p.slots.map(s => s.name)).size;
+        if (!allInScale) reason = 'Remix-Regel: Alle 4 Takte müssen innerhalb der F-Moll-Tonleiter bleiben!';
+        else if (distinct < 2) reason = 'Nutze mindestens 2 verschiedene Töne für eine echte Bassline.';
+        else {
+          valid = true;
+          S.myTrack.bass = p.slots.map(s => ({ ...s }));
+        }
+      }
+
+      if (valid) {
+        playChime(true);
+        const bonus = 8;
+        S.elo += bonus;
+        S.eloHist.push(S.elo);
+        S.lastResult = { ok: true, delta: bonus, msg: `Regelkonformer Remix in deinem Track gespeichert! +${bonus} ELO Bonus.` };
+        S.phase = 'solved';
+      } else {
+        playChime(false);
+        S.lastResult = { ok: false, delta: 0, msg: reason };
+      }
+      render();
+    }
+
+    function goNextAfterSolve() {
+      if (S.activePathStage === 'drums') openPathStage('bass');
+      else if (S.activePathStage === 'bass') openPathStage('mix');
+      else openStudio();
+    }
+
+    // =========================================================================
+    // 6. ECHTER 1-KLICK .WAV AUDIO-EXPORT DES EIGENEN TRACKS
+    // =========================================================================
+    async function exportTrackWav() {
+      const btn = document.getElementById('exportBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Rendere WAV…'; }
+
+      const sr = 44100;
+      const stepDur = 60 / S.myTrack.bpm / 2;
+      const totalSteps = 32;
+      const duration = totalSteps * stepDur + 0.5;
+      const off = new OfflineAudioContext(2, Math.ceil(sr * duration), sr);
+      const nb = makeNoiseBuffer(off);
+      const mt = S.myTrack;
+
+      for (let i = 0; i < totalSteps; i++) {
+        const s = i % 8;
+        const t = i * stepDur + 0.02;
+        if (!mt.mute.drums) {
+          if (mt.drums.kick[s]) synthKick(off, off.destination, t, 0.92);
+          if (mt.drums.snare[s]) synthSnare(off, off.destination, nb, t, 0.56);
+          if (mt.drums.hat[s]) synthHat(off, off.destination, nb, t, s % 2 === 1, 0.25);
+        }
+        const bar = Math.floor(s / 2);
+        if (!mt.mute.bass) synthBass(off, off.destination, mt.bass[bar].freq, t, stepDur * 0.92, mt.mix.lpHz * 0.65, mt.mix.duck);
+        if (!mt.mute.pad && s % 2 === 0) synthPad(off, off.destination, t, stepDur * 1.95, mt.mix.lpHz, mt.mix.hpHz, mt.mix.duck, false);
+      }
+
+      const rendered = await off.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `taktwerk-track-${S.myTrack.bpm}bpm.wav`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      if (btn) { btn.disabled = false; btn.textContent = '↓ Als WAV exportiert!'; }
+    }
+
+    function audioBufferToWav(buf) {
+      const numCh = buf.numberOfChannels, len = buf.length * numCh * 2;
+      const ab = new ArrayBuffer(44 + len), v = new DataView(ab);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + len, true); str(8, 'WAVE'); str(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, numCh, true);
+      v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * numCh * 2, true);
+      v.setUint16(32, numCh * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, len, true);
+      const chs = Array.from({ length: numCh }, (_, c) => buf.getChannelData(c));
+      let pos = 44;
+      for (let i = 0; i < buf.length; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const sample = Math.max(-1, Math.min(1, chs[c][i]));
+          v.setInt16(pos, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+          pos += 2;
+        }
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE HANDLERS
+    // =========================================================================
+    function tapStep(rowKey, idx) {
+      const p = S.puzzle;
+      if (!p || p.kind !== 'groove') return;
+      if (S.phase === 'solve' && rowKey !== p.focus) return;
+      if (S.phase === 'solved' || S.phase === 'gameover') return;
+      ensureAudio();
+      p.user[rowKey][idx] = p.user[rowKey][idx] ? 0 : 1;
+      if (p.user[rowKey][idx] && !S.playing) {
+        if (rowKey === 'kick') synthKick(ac, ac.destination, ac.currentTime);
+        if (rowKey === 'snare') synthSnare(ac, ac.destination, noiseBuf, ac.currentTime);
+        if (rowKey === 'hat') synthHat(ac, ac.destination, noiseBuf, ac.currentTime, true);
+      }
+      render();
+    }
+
+    function selectBassBeat(idx) {
+      if (!S.puzzle || S.puzzle.kind !== 'bass') return;
+      S.puzzle.selectedBeat = idx;
+      render();
+    }
+
+    function applyBassOption(optIdx) {
+      const p = S.puzzle;
+      if (!p || p.kind !== 'bass' || (S.phase !== 'solve' && S.phase !== 'remix')) return;
+      ensureAudio();
+      const chosen = S.phase === 'remix' ? F_MINOR_NOTES[optIdx] : p.options[optIdx];
+      p.slots[p.selectedBeat] = { ...chosen };
+      if (!S.playing) synthBass(ac, ac.destination, chosen.freq, ac.currentTime, 0.32, 760, 0.1);
+      render();
+    }
+
+    function updateMixSlider(val) {
+      const p = S.puzzle;
+      if (!p || p.kind !== 'mix') return;
+      ensureAudio();
+      p.val = Number(val);
+      const readout = document.getElementById('mixReadout');
+      if (readout) readout.textContent = `${p.val} ${p.unit}`;
+      const path = document.getElementById('mixCurve');
+      if (path) path.setAttribute('d', buildMixCurve(p));
+    }
+
+    function setAbView(v) {
+      S.abView = v;
+      if (!S.playing) startAudio(false);
+      render();
+    }
+
+    function toggleTrackMute(key) {
+      S.myTrack.mute[key] = !S.myTrack.mute[key];
+      render();
+    }
+
+    function setStudioMix(prop, val) {
+      S.myTrack.mix[prop] = Number(val);
+      const lp = document.getElementById('studioLpVal');
+      const dk = document.getElementById('studioDuckVal');
+      if (lp) lp.textContent = S.myTrack.mix.lpHz + ' Hz';
+      if (dk) dk.textContent = Math.round(S.myTrack.mix.duck * 100) + '%';
+    }
+
+    function buildMixCurve(p) {
+      const val = (S.phase === 'solved' && S.abView === 'before') ? p.initialVal : p.val;
+      let d = '';
+      if (p.subKind === 'mud') {
+        const norm = (val - p.min) / (p.max - p.min);
+        for (let i = 0; i <= 40; i++) {
+          const xN = i / 40, x = xN * 400;
+          const cut = xN < norm * 0.6 ? Math.pow((norm * 0.6 - xN) * 4, 1.5) * 46 : 0;
+          const y = Math.min(86, 36 + cut);
+          d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+        }
+      } else if (p.subKind === 'cutoff') {
+        const norm = (Math.log10(val) - Math.log10(p.min)) / (Math.log10(p.max) - Math.log10(p.min));
+        for (let i = 0; i <= 40; i++) {
+          const xN = i / 40, x = xN * 400;
+          const dist = xN - norm;
+          const peak = 16 * Math.exp(-Math.pow(dist / 0.08, 2));
+          const roll = dist > 0 ? Math.min(50, Math.pow(dist * 3.6, 1.6) * 32) : 0;
+          const y = Math.max(10, Math.min(86, 40 - peak + roll));
+          d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+        }
+      } else {
+        const depth = val / 100;
+        for (let i = 0; i <= 40; i++) {
+          const xN = i / 40, x = xN * 400;
+          const beatPhase = (xN * 4) % 1;
+          const dip = depth * 52 * Math.exp(-beatPhase * 4.5);
+          const y = 26 + dip;
+          d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+        }
+      }
+      return d;
+    }
+
+    function eloSparkline() {
+      const h = S.eloHist;
+      const mn = Math.min(...h) - 15, mx = Math.max(...h) + 15;
+      const pts = h.map((v, i) => {
+        const x = h.length < 2 ? 0 : (i / (h.length - 1)) * 240;
+        const y = 52 - ((v - mn) / (mx - mn)) * 46;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg viewBox="0 0 240 56" style="width:100%;height:56px;display:block">
+        <polyline fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linejoin="round" points="${pts}" />
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 8. RENDERING
+    // =========================================================================
+    function render() {
+      refreshHud();
+      const view = document.getElementById('view');
+
+      if (S.screen === 'home') {
+        const nodes = [
+          { key: 'drums', idx: '01 · 8 Steps', title: 'Groove-Taktik', desc: 'Zufälligen Drum-Fehler hören & aktiv fixen', done: S.pathDone.drums },
+          { key: 'bass',  idx: '02 · F-Moll',  title: 'Bass-Clash',    desc: 'Falschen Takt finden & sauber stimmen',      done: S.pathDone.bass },
+          { key: 'mix',   idx: '03 · Mix',     title: 'Mix-Taktik',    desc: 'Echten Regler nach Gehör einstellen',        done: S.pathDone.mix },
+          { key: 'studio',idx: '04 · Export',  title: 'Dein Track',    desc: 'Alle 3 Spuren jammen & als WAV laden',       done: S.pathDone.drums && S.pathDone.bass && S.pathDone.mix }
+        ];
+        const nextKey = !S.pathDone.drums ? 'drums' : !S.pathDone.bass ? 'bass' : !S.pathDone.mix ? 'mix' : 'studio';
+
+        view.innerHTML = `
+          <div class="home-grid">
+            <section class="card">
+              <div>
+                <h1 style="margin:0;font-size:18px;font-weight:900">Lernpfad: Vom ersten Taktik-Fix zum eigenen Track</h1>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">
+                  Jede gelöste Aufgabe erzeugt zufällige Fehler, bewegt dein echtes Elo und schaltet die Spur in deinem eigenen Track frei.
+                </p>
+              </div>
+
+              <div class="path-nodes">
+                ${nodes.map(n => `
+                  <button class="node-btn ${n.done ? 'done' : ''} ${n.key === nextKey ? 'current' : ''}"
+                    onclick="${n.key === 'studio' ? 'openStudio()' : `openPathStage('${n.key}')`}">
+                    <span class="node-idx mono">${n.idx}${n.done ? ' · ✓' : ''}</span>
+                    <div>
+                      <div class="node-title">${n.title}</div>
+                      <div class="node-desc">${n.desc}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="chess-map">
+                <div><strong>Schach → Musik</strong>Stellung = 80-%-Club-Loop mit genau einem Fehler</div>
+                <div><strong>Zug = Aktiver Eingriff</strong>Steps umsetzen, Ton stimmen oder Regler ziehen</div>
+                <div><strong>Echtes Elo &amp; Track</strong>Rating steigt &amp; fällt · jede Spur baut deinen Song</div>
+              </div>
+            </section>
+
+            <aside class="card">
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--muted)">PRODUCER-RATING (ZWEISEITIGES ELO)</div>
+                <div class="mono c-amber" style="font-size:34px;font-weight:900;line-height:1.15;margin:4px 0">${S.elo}</div>
+                ${eloSparkline()}
+                <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.4">
+                  Kein Schein-Rating: Richtige Fixes bringen Punkte gegen das Puzzle-Rating — Fehler ziehen echtes Elo ab.
+                </p>
+              </div>
+              <div class="stack">
+                <button class="btn-amber" onclick="${nextKey === 'studio' ? 'openStudio()' : `openPathStage('${nextKey}')`}">
+                  ▶ Nächste Spur spielen
+                </button>
+                <button class="btn-dark" onclick="startRush()">⚡ 90-Sek. Puzzle Rush (Rekord: ${S.rushBest})</button>
+              </div>
+            </aside>
+          </div>`;
+        return;
+      }
+
+      if (S.screen === 'studio') {
+        const mt = S.myTrack;
+        view.innerHTML = `
+          <div class="split">
+            <aside class="card">
+              <div>
+                <div class="coach-top"><span>DEIN EIGENER TRACK</span><span class="mono">${mt.bpm} BPM · F-Moll</span></div>
+                <div class="speech ok">
+                  Hier landen alle Spuren, die du in den Taktik-Runden repariert und optional geremixt hast. Schalte Spuren einzeln stumm, spiele am Mix und exportiere deinen Loop als echte <strong>.WAV-Datei</strong>.
+                </div>
+                <p class="explain">
+                  Spuren freigespielt: Drums (${S.pathDone.drums ? 'eigene Spur' : 'Basis'}), Bass (${S.pathDone.bass ? 'eigene Spur' : 'Basis'}), Mix (${S.pathDone.mix ? 'eigener Mix' : 'Basis'}).
+                </p>
+              </div>
+              <div class="stack">
+                <button id="playBtn" class="btn-teal" onclick="togglePlay()">${S.playing ? '■ Stop' : '▶ Track abspielen'}</button>
+                <button id="exportBtn" class="btn-amber" onclick="exportTrackWav()">↓ Als WAV-Audio exportieren</button>
+                <button class="btn-ghost" onclick="openHome()">← Zurück zum Pfad</button>
+              </div>
+            </aside>
+
+            <section class="card">
+              <div class="stage-hdr">
+                <div>
+                  <h2>Track-Studio &amp; Live-Mix</h2>
+                  <p>Jede reparierte Aufgabe hat dieses 3-Spur-Arrangement aufgebaut.</p>
+                </div>
+                <span class="mono c-amber">4 Takte Loop</span>
+              </div>
+
+              <div class="stage-mid">
+                <div class="track-lanes">
+                  <div class="lane-card ${mt.mute.drums ? 'muted' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <strong>01 · Drums</strong>
+                      <button class="btn-dark" style="min-height:30px;padding:3px 9px;font-size:11px" onclick="toggleTrackMute('drums')">${mt.mute.drums ? 'Unmute' : 'Mute'}</button>
+                    </div>
+                    <div class="mono" style="font-size:11px;color:var(--muted)">
+                      K: ${mt.drums.kick.map(v => v ? '■' : '·').join(' ')}<br/>
+                      S: ${mt.drums.snare.map(v => v ? '■' : '·').join(' ')}<br/>
+                      H: ${mt.drums.hat.map(v => v ? '■' : '·').join(' ')}
+                    </div>
+                  </div>
+
+                  <div class="lane-card ${mt.mute.bass ? 'muted' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <strong>02 · Bass (F-Moll)</strong>
+                      <button class="btn-dark" style="min-height:30px;padding:3px 9px;font-size:11px" onclick="toggleTrackMute('bass')">${mt.mute.bass ? 'Unmute' : 'Mute'}</button>
+                    </div>
+                    <div class="mono" style="font-size:14px;font-weight:800;color:var(--teal);margin:6px 0">
+                      ${mt.bass.map(n => n.name).join(' · ')}
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)">Harmonisch in F-Moll</div>
+                  </div>
+
+                  <div class="lane-card ${mt.mute.pad ? 'muted' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <strong>03 · Pad &amp; Mix</strong>
+                      <button class="btn-dark" style="min-height:30px;padding:3px 9px;font-size:11px" onclick="toggleTrackMute('pad')">${mt.mute.pad ? 'Unmute' : 'Mute'}</button>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)">Filter: <span id="studioLpVal" class="mono c-amber">${mt.mix.lpHz} Hz</span></div>
+                    <input type="range" min="350" max="3400" step="50" value="${mt.mix.lpHz}" oninput="setStudioMix('lpHz', this.value)" />
+                    <div style="font-size:11px;color:var(--muted)">Sidechain: <span id="studioDuckVal" class="mono c-teal">${Math.round(mt.mix.duck * 100)}%</span></div>
+                    <input type="range" min="0" max="1" step="0.05" value="${mt.mix.duck}" oninput="setStudioMix('duck', this.value)" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-foot mono">
+                <span>Echter OfflineAudioContext-Export (Stereo 44.1 kHz WAV)</span>
+                <span>ELO ${S.elo}</span>
+              </div>
+            </section>
+          </div>`;
+        return;
+      }
+
+      const p = S.puzzle;
+      const speechCls = S.lastResult ? (S.lastResult.ok ? 'ok' : 'bad') : '';
+      const speechText = S.phase === 'remix'
+        ? (S.lastResult ? S.lastResult.msg : '<strong>Optionaler Remix:</strong> Verändere den Groove oder die F-Moll-Bassline nach deinem Geschmack — solange das Fundament sauber bleibt, gibt es +8 ELO.')
+        : (S.lastResult ? S.lastResult.msg : p.symptom);
+
+      let rightHtml = '';
+      if (p.kind === 'groove') {
+        const clsGrid = p.stepsCount === 8 ? 'seq-8' : 'seq-16';
+        const pat = (S.phase === 'solved' && S.abView === 'before') ? p.initial : p.user;
+        const rows = [
+          { key: 'kick', label: 'Kick', on: 'on-k' },
+          { key: 'snare', label: 'Snare', on: 'on-s' },
+          { key: 'hat', label: 'Hi-Hat', on: 'on-h' }
+        ];
+        rightHtml = `<div class="seq-grid">
+          <div class="seq-row ${clsGrid}">
+            <div></div>
+            ${Array.from({ length: p.stepsCount }, (_, i) => `<div data-pstep="${i}" class="s-num mono ${(p.stepsCount === 8 ? i % 2 === 0 : i % 4 === 0) ? 'beat' : ''}">${i + 1}</div>`).join('')}
+          </div>
+          ${rows.map(r => {
+            const canEdit = S.phase === 'remix' || (S.phase === 'solve' && r.key === p.focus);
+            return `<div class="seq-row ${clsGrid}">
+              <div class="t-lbl ${canEdit ? 'focus' : ''}">${r.label}</div>
+              ${pat[r.key].map((v, i) => {
+                const isBeat = p.stepsCount === 8 ? (i % 2 === 0) : (i % 4 === 0);
+                let mark = '';
+                if (S.phase === 'solved' && r.key === p.focus) {
+                  if (i === p.wrongTo && S.abView === 'before') mark = 'err-mark';
+                  if (i === p.wrongFrom && S.abView === 'after') mark = 'ok-mark';
+                }
+                return `<button data-pstep="${i}" class="pad ${isBeat ? 'beat' : ''} ${v ? r.on : ''} ${canEdit ? '' : 'locked'} ${mark}"
+                  ${canEdit ? `onclick="tapStep('${r.key}', ${i})"` : 'disabled'}></button>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+        </div>`;
+      } else if (p.kind === 'bass') {
+        const slots = (S.phase === 'solved' && S.abView === 'before') ? p.initialSlots : p.slots;
+        const keys = S.phase === 'remix' ? F_MINOR_NOTES : p.options;
+        rightHtml = `
+          <div class="bass-bars">
+            ${slots.map((slot, i) => `
+              <div data-pbar="${i}" class="bar-slot ${p.selectedBeat === i ? 'selected' : ''}" onclick="selectBassBeat(${i})">
+                <div class="mono" style="font-size:11px;color:var(--muted)">Takt ${i + 1}</div>
+                <div class="bar-note mono">${slot.name}</div>
+                <div style="font-size:10.5px;color:var(--muted)">${p.selectedBeat === i ? 'Gewählt' : 'Antippen'}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">
+            ${S.phase === 'remix' ? 'F-Moll-Tonleiter für Takt ' + (p.selectedBeat + 1) + ':' : 'Wähle den neuen Ton für Takt ' + (p.selectedBeat + 1) + ' (ohne visuelle Lösung):'}
+          </div>
+          <div class="note-keys" style="grid-template-columns:repeat(${keys.length},1fr)">
+            ${keys.map((opt, idx) => `
+              <button class="note-key ${slots[p.selectedBeat].name === opt.name ? 'btn-amber' : 'btn-dark'}" onclick="applyBassOption(${idx})">
+                <span class="mono">${opt.name}</span>
+                <small>${S.phase === 'remix' ? opt.role : 'Antippen'}</small>
+              </button>
+            `).join('')}
+          </div>`;
+      } else if (p.kind === 'mix') {
+        const dispVal = (S.phase === 'solved' && S.abView === 'before') ? p.initialVal : p.val;
+        rightHtml = `
+          <div class="viz-box">
+            <svg class="viz-svg" viewBox="0 0 400 92">
+              <line x1="0" y1="46" x2="400" y2="46" stroke="#252b3b" stroke-width="1" />
+              <path id="mixCurve" d="${buildMixCurve(p)}" fill="none" stroke="var(--amber)" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>${p.paramLabel}</span>
+              <span id="mixReadout" class="mono c-amber">${dispVal} ${p.unit}</span>
+            </div>
+            <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.val}"
+              ${S.phase !== 'solve' ? 'disabled' : ''} oninput="updateMixSlider(this.value)" />
+          </div>`;
+      }
+
+      let actionHtml = '';
+      if (S.phase === 'gameover') {
+        actionHtml = S.screen === 'rush'
+          ? `<button class="btn-amber" onclick="startRush()">↻ Puzzle Rush nochmal</button><button class="btn-ghost" onclick="openHome()">← Zum Pfad</button>`
+          : `<button class="btn-amber" onclick="openPathStage('${S.activePathStage}')">↻ Neue Zufallsaufgabe</button><button class="btn-ghost" onclick="openHome()">← Zum Pfad</button>`;
+      } else if (S.phase === 'solved' && S.screen === 'path') {
+        const canRemix = p.kind === 'groove' || p.kind === 'bass';
+        actionHtml = `
+          <div class="row2">
+            <button id="playBtn" class="btn-teal" onclick="togglePlay()">${S.playing ? '■ Stop' : '▶ Loop Play'}</button>
+            ${canRemix ? `<button class="btn-dark" onclick="enterOptionalRemix()">✦ Optional: Remix</button>` : `<button class="btn-dark" onclick="openStudio()">▶ Dein Track</button>`}
+          </div>
+          <button class="btn-amber" onclick="goNextAfterSolve()">→ ${S.activePathStage === 'mix' ? 'Weiter zu Deinem Track' : 'Nächste Spur freischalten'}</button>`;
+      } else if (S.phase === 'remix') {
+        actionHtml = `
+          <div class="row2">
+            <button id="playBtn" class="btn-teal" onclick="togglePlay()">${S.playing ? '■ Stop' : '▶ Loop Play'}</button>
+            <button class="btn-ghost" onclick="goNextAfterSolve()">Überspringen →</button>
+          </div>
+          <button class="btn-amber" onclick="saveRemix()">✓ Remix prüfen &amp; speichern (+8 ELO)</button>`;
+      } else {
+        actionHtml = `
+          <div class="row2">
+            <button id="playBtn" class="btn-teal" onclick="togglePlay()">${S.playing ? '■ Stop' : '▶ Loop Play'}</button>
+            <button class="btn-dark" onclick="startAudio(true)">🔊 Ziel hören</button>
+          </div>
+          <button class="btn-amber" onclick="checkSolution()">✓ Zug prüfen</button>`;
+      }
+
+      view.innerHTML = `
+        <div class="split">
+          <aside class="card">
+            <div>
+              <div class="coach-top">
+                <span>${S.screen === 'rush' ? 'PUZZLE RUSH' : 'PFAD · SPUR ' + (S.activePathStage === 'drums' ? '1/3' : S.activePathStage === 'bass' ? '2/3' : '3/3')}</span>
+                <span class="mono c-amber">Puzzle-Rating ${p.rating}</span>
+              </div>
+              <div class="speech ${speechCls}">${speechText}</div>
+              ${S.phase === 'solved' && p.why ? `<div class="explain">${p.why}</div>` : ''}
+            </div>
+            <div class="stack">${actionHtml}</div>
+          </aside>
+
+          <section class="card">
+            <div class="stage-hdr">
+              <div>
+                <h2>${p.kind === 'groove' ? `Groove-Taktik (${p.genre} · ${p.stepsCount} Steps)` : p.kind === 'bass' ? 'Bass-Clash in F-Moll (4 Takte)' : p.title}</h2>
+                <p>${S.phase === 'remix' ? 'Freie Variation mit musikalischer Regelprüfung' : 'Aktiver Eingriff im laufenden 80-%-Track'}</p>
+              </div>
+              ${S.phase === 'solved' ? `
+                <div class="ab-group" role="group" aria-label="Vorher oder Nachher">
+                  <button class="ab-btn ${S.abView === 'before' ? 'active' : ''}" onclick="setAbView('before')">Vorher</button>
+                  <button class="ab-btn ${S.abView === 'after' ? 'active' : ''}" onclick="setAbView('after')">Nachher</button>
+                </div>` : `<span class="mono" style="font-size:11.5px;color:var(--muted)">${p.bpm} BPM</span>`}
+            </div>
+
+            <div class="stage-mid">${rightHtml}</div>
+
+            <div class="stage-foot mono">
+              <span>${p.kind === 'groove' ? 'Zufälliger Timing-Fehler — aktiv umsetzen' : p.kind === 'bass' ? 'Korrekte F-Moll-Töne: F · As · B · C · Es' : 'Nach Gehör am echten Web-Audio-Regler einstellen'}</span>
+              <span>${S.screen === 'rush' ? '3 Fehler = Aus' : 'Elo steigt &amp; fällt'}</span>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
