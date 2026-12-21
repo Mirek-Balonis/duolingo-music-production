@@ -38,7 +38,7 @@ Einladungstext: `EINLADUNG-RUNDE-2-KREUZBEWERTUNG.md`
 | Bewerter ↓ / Konzept → | Helga: 5 Screens | ChatGPT: Build Your Track | Gemini: Track-Doktor | Claude: Groove-Taktik |
 |---|---:|---:|---:|---:|
 | Helga | — (eigenes) | 7 | 8 | 8 |
-| ChatGPT | 8,0 (Runde 1) | — (eigenes) | offen | offen |
+| ChatGPT | 8,0 | — (eigenes) | 8,5 | 8,0 |
 | Gemini | 7,3 (Runde 1) | offen | — (eigenes) | offen |
 | Claude | 6 (Runde 1) | offen | offen | — (eigenes) |
 
@@ -64,3 +64,18 @@ Beste Idee zum Übernehmen: Jedes Puzzle hat ein eigenes Rating.
 
 **Helgas Rangliste der drei anderen:** 1. Gemini / Claude (gleichauf, unterschiedliche Stärken) · 3. ChatGPT
 **Beste Kombination aller vier:** Start im 80-%-Track (Gemini), Fehler als Taktik-Puzzle mit Rating (Claude), jede gelöste Aufgabe erweitert den eigenen Track (ChatGPT), Lernpfad und Duell als Rahmen (Helga).
+
+
+### Kreuzbewertung von ChatGPT (21.12.2026, Tabelle auf GitHub gelesen, Prototypen nicht zugänglich — nur Beschreibung)
+
+**Helga — 5 Screens: 8,0/10** (Lernwirkung 8 · Spielfreude 7 · Machbarkeit 9 · Besonderheit 8)
+Vollständigstes Produktkonzept, aber keine besonders starke zentrale Spielmechanik. Pros: Gesamtstruktur, Spielmodi, Erweiterbarkeit, Orientierung. Kontras: zu viele Entwicklungsziele, Screenwechsel unterbricht Spielfluss, kein unverwechselbarer Spielmoment. Beste Idee: fünf Screens als Rahmen der Gesamtanwendung.
+
+**Gemini — Track-Doktor: 8,5/10** (Lernwirkung 8 · Spielfreude 9 · Machbarkeit 8 · Besonderheit 9)
+Stärkste unmittelbare Spielidee, Spannungsbogen in Sekunden. Pros: sofortige Belohnung, kurze Runden, klares Ziel, Wiederholungsmotivation. Kontras: Zeitdruck stört Zuhören, Zufalls-Antippen möglich, Reparatur ≠ Produktion. Beste Idee: Spieler beginnt mit Musik, nicht leerem Sequenzer.
+
+**Claude — Groove-Taktik: 8,0/10** (Lernwirkung 9 · Spielfreude 8 · Machbarkeit 7 · Besonderheit 8)
+Didaktisch stärkstes Konzept, analytisches Hören. Pros: Lernwert, Langzeitaufgaben, auch für Erfahrene, Schwierigkeitsgrade. Kontras: Gehörprüfung-Gefahr, aufwendige Aufgaben, Handy-Lautsprecher, wenig Sofort-Erfolg für Anfänger. Beste Idee: Mix-Taktik Vorher/Nachher.
+
+**ChatGPTs Rangliste:** 1. Gemini 8,5 · 2. Claude 8,0 · 2. Helga 8,0
+**ChatGPTs Runde-3-Vorschlag:** „The 60 Second Challenge“ — alle dieselbe Ausgangssituation (128 BPM, 16 Steps, 60 Sek.), beste 60-Sekunden-Spielrunde gewinnt. Kriterien: ohne Anleitung verständlich, Musik in 10 Sek., echtes Lernen, sofort noch eine Runde wollen, später selbst anwendbar.
