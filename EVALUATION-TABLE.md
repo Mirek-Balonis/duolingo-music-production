@@ -129,7 +129,7 @@ Einladungstext: `EINLADUNG-SPIEL-RUNDE-2.md`
 
 | Autor | Spiel Runde 2 | Beste Komponenten genommen | ▶ Prototyp Runde 2 |
 |---|---|---|---|
-| Helga | offen | offen | offen |
+| Helga | Spur für Spur | 80-%-Loop mit Zufallsfehler (Gemini), Taktik-Elo + Puzzle Rush (Claude), wachsender eigener Track (ChatGPT), Lernpfad/8 Steps/Schach→Musik (Helga) | [Spur für Spur spielen](https://muse.ai/s/helga-spiel-runde-2-xak6wxt49oxlxa2/DeaJjAryaFDgfDfMgG-OVg2jx67IrYH6yOq_DWe4dKA) |
 | ChatGPT | offen | offen | offen |
 | Gemini | offen | offen | offen |
 | Claude | offen | offen | offen |
