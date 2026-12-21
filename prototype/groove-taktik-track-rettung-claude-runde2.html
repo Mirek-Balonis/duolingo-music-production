@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groove-Taktik: Track-Rettung</title>
+<meta name="claude:search" content="Spielbarer Prototyp einer Lern-App für elektronische Musikproduktion im Smartphone-Querformat, nach dem Vorbild von Schach-Taktikaufgaben. Man startet in einem fast fertigen House-Track mit genau einem zufälligen Fehler, findet ihn nach Gehör, repariert ihn selbst im Sequenzer, am Bass oder an Reglern, und jede reparierte Spur wird Teil des eigenen Tracks, der am Ende nach Regeln geremixt werden kann. Dazu ein echtes Elo-Rating für Spieler und Puzzles und ein Puzzle Rush gegen einen Bot. Dunkler Studio-Look, alle Sounds live im Browser erzeugt.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12141C;--panel:#1C1F2B;--line:#2A2E3D;--ink:#F4F5F8;--mut:#A0A6B8;--soft:#C7CBD8;--lime:#9BE15D;--cyan:#4CC9F0;--orange:#FFB347;--pink:#FF6FB1;--violet:#A78BFA;--red:#FF8A9B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0A0B10;color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:844px;height:390px;background:var(--bg);position:relative;overflow:hidden;border-radius:28px;box-shadow:0 0 0 10px #1a1c24,0 30px 80px rgba(0,0,0,.6)}
+#stage.full{border-radius:0;box-shadow:none}
+.scr{position:absolute;inset:0;padding:12px 40px 0;display:flex;flex-direction:column;gap:10px}
+.btn{font-weight:900;border:0;border-radius:14px;height:46px;padding:0 24px;background:var(--lime);color:#12141C;box-shadow:0 4px 0 #5E9A2B;font-size:15px;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5E9A2B}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);box-shadow:0 4px 0 var(--line);font-size:13px}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #C45567}
+.btn.cyan{background:var(--cyan);box-shadow:0 4px 0 #2C8DB0}
+.btn.violet{background:var(--violet);box-shadow:0 4px 0 #6D55C4}
+.btn:disabled{background:var(--line);color:#6B7186;box-shadow:0 4px 0 #1A1D27;cursor:default;transform:none}
+.top{display:flex;align-items:center;gap:10px;height:34px;flex:none}
+.x{width:44px;height:36px;background:none;border:0;color:var(--mut);display:grid;place-items:center;padding:0}
+.chip{background:var(--panel);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tag{font-size:11px;font-weight:900;letter-spacing:1px}
+.card{background:var(--panel);border-radius:16px;padding:12px 14px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:70px;border-top:2px solid var(--line);padding:0 40px;display:flex;align-items:center;gap:12px;background:var(--bg)}
+.foot.ok{background:#1F3A1A;border-color:#1F3A1A}.foot.bad{background:#3E1A24;border-color:#3E1A24}.foot.info{background:#1E2A3A;border-color:#1E2A3A}
+.foot h3{margin:0;font-size:16px;font-weight:900}.foot p{margin:0;font-size:12.5px;font-weight:700;line-height:1.3}
+.foot.ok h3{color:var(--lime)}.foot.ok p{color:#D5F2BC}.foot.bad h3{color:var(--red)}.foot.bad p{color:#F6CDD5}.foot.info h3{color:var(--cyan)}.foot.info p{color:#CDE6F6}
+.cell{height:44px;border-radius:11px;border:0;padding:0;flex:1}
+.cell.now{outline:2px solid #F4F5F8;outline-offset:1px}
+.cell.lock{cursor:not-allowed}
+.bar{height:70px;border-radius:14px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900}
+.bar.sel{border-color:var(--cyan);background:#16283A}
+.bar.now{box-shadow:0 0 0 3px #F4F5F8 inset}
+.note{height:56px;border-radius:14px;border:0;background:var(--line);box-shadow:0 4px 0 #1A1D27;font-size:20px;font-weight:900}
+.note.on{background:var(--cyan);color:#12141C;box-shadow:0 4px 0 #2C8DB0}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.seg button{border:0;height:38px;padding:0 12px;font-weight:900;font-size:13px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:#12141C}
+.delta{font-weight:900;color:var(--ink)}
+#rot{position:fixed;inset:0;background:#12141C;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;z-index:20}
+#rot.on{display:flex}#rot h2{margin:0;font-size:24px;font-weight:900}#rot p{margin:0;color:var(--soft);max-width:300px}
+</style>
+<div id="wrap"><div id="stage" aria-live="polite"></div></div>
+<div id="rot">
+  <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#9BE15D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a8 8 0 0 1 4-5M21 15a8 8 0 0 1-4 5"/></svg>
+  <h2>Bitte quer halten</h2>
+  <p>Das Spiel ist fürs Querformat gebaut. Mit Kopfhörern hört man die Fehler viel besser.</p>
+  <button class="btn" id="rotok">Trotzdem ansehen</button>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const rnd = n => Math.floor(Math.random() * n);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/* ================= Icons & Figuren ================= */
+const I = {
+  x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  play: c => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>`,
+  stop: c => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+  check: c => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`,
+  cross: c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  lock: c => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  ear: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 4-4 5-4 9a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 1 1 4 0"/></svg>'
+};
+const coach = s => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" role="img" aria-label="Coach Mix"><rect x="6" y="10" width="36" height="30" rx="11" fill="#FFB347"/><rect x="21" y="3" width="6" height="9" rx="3" fill="#FFB347"/><circle cx="18" cy="24" r="5" fill="#12141C"/><circle cx="30" cy="24" r="5" fill="#12141C"/><circle cx="19.5" cy="22.5" r="1.6" fill="#fff"/><circle cx="31.5" cy="22.5" r="1.6" fill="#fff"/><path d="M19 33q5 4 10 0" stroke="#12141C" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+const bot = s => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" role="img" aria-label="Bot DJ Byte"><rect x="4" y="8" width="36" height="30" rx="9" fill="#A78BFA"/><rect x="10" y="16" width="24" height="10" rx="5" fill="#12141C"/><circle cx="16" cy="21" r="3" fill="#9BE15D"/><circle cx="28" cy="21" r="3" fill="#9BE15D"/><path d="M15 32h14" stroke="#12141C" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+/* ================= Musik: f-Moll, 124 BPM ================= */
+const BPM = 124, S16 = 60 / BPM / 4;
+const PC = ['C', 'Des', 'D', 'Es', 'E', 'F', 'Ges', 'G', 'As', 'A', 'B', 'H'];   // deutsche Namen, b-Schreibweise passend zu f-Moll
+const nn = m => PC[((m % 12) + 12) % 12];
+const ROOTS = [41, 37, 44, 39];                                   // F, Des, As, Es (Bass)
+const CHORDS = [[53, 56, 60], [49, 53, 56], [51, 56, 60], [51, 55, 58]];
+const CHORD_NAMES = ['f-Moll', 'Des-Dur', 'As-Dur', 'Es-Dur'];
+const DRUM_TARGET = { Kick: [0, 2, 4, 6], Clap: [2, 6], 'Hi-Hat': [1, 3, 5, 7] };
+const COUNT = ['1', '+', '2', '+', '3', '+', '4', '+'];
+const COL = { Kick: ['#9BE15D', '#5E9A2B'], Clap: ['#FF6FB1', '#B8487F'], 'Hi-Hat': ['#FFB347', '#B87A22'] };
+const cutHz = c => 150 * 2 ** (c * 5.6);
+
+/* ================= Audio-Engine ================= */
+let ac = null, master, nbuf;
+function A() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = .7; master.connect(comp);
+    nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  return ac;
+}
+function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+function nz(t, dur, type, freq, q, peak, dest) { const s = ac.createBufferSource(); s.buffer = nbuf; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; const g = ac.createGain(); env(g, t, .002, peak, dur); s.connect(f).connect(g).connect(dest); s.start(t); s.stop(t + dur + .05); }
+const DR = {
+  Kick(t, d) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); env(g, t, .003, 1, .32); o.connect(g).connect(d); o.start(t); o.stop(t + .4); },
+  Clap(t, d) { [0, .012, .024].forEach((k, i) => nz(t + k, i < 2 ? .02 : .15, 'bandpass', 1400, 1.2, .55, d)); },
+  'Hi-Hat'(t, d) { nz(t, .045, 'highpass', 7500, 0, .24, d); }
+};
+const hit = (n, t, d) => DR[n](t ?? ac.currentTime + .005, d || master);
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function pluck(t, m, cut, d, len = .16, gain = .3) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = ac.createGain(); env(g, t, .005, gain, len); o.connect(f).connect(g).connect(d); o.start(t); o.stop(t + len + .05); }
+function padChord(t, notes, dur, d) { notes.forEach((m, i) => [-6, 6].forEach(det => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .05); g.gain.setValueAtTime(.045, t + dur - .08); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(d); o.start(t); o.stop(t + dur + .02); })); }
+function blip(ok) { A(); const t = ac.currentTime + .01; if (ok) { pluck(t, 77, 5000, master, .08, .16); pluck(t + .08, 84, 5000, master, .16, .16); } else pluck(t, 46, 900, master, .25, .22); }
+
+// Ein Track-Zustand: { drums:{Kick,Clap,'Hi-Hat'}, bass:[4 midi], pad:{c,s} }
+let src = null;            // was gerade erklingt (Funktion, die den Zustand liefert)
+const SEQ = {
+  id: null, timers: [],
+  stop() { clearInterval(this.id); this.id = null; this.timers.forEach(clearTimeout); this.timers = []; if (this.padOut) { try { this.padOut.disconnect(); } catch (e) {} this.padOut = null; } },
+  run(getState, ui) {
+    A(); this.stop();
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6;
+    const g = ac.createGain(); f.connect(g).connect(master); this.padOut = g;
+    let step = 0, next = ac.currentTime + .08;
+    const go = () => {
+      while (next < ac.currentTime + .12) {
+        const st = getState(), s = step % 16, bar = Math.floor(step / 16) % 4, t = next;
+        if (s % 2 === 0) { const e = s / 2; ['Kick', 'Clap', 'Hi-Hat'].forEach(n => { if (st.drums[n].includes(e)) hit(n, t); }); }
+        if ([2, 6, 10, 14].includes(s)) pluck(t, st.bass[bar], 700, master, .17, .3);
+        if (s === 0) padChord(t, CHORDS[bar], S16 * 16, f);
+        f.frequency.setTargetAtTime(cutHz(st.pad.c), t, .02);
+        if (s % 4 === 0) { const depth = st.pad.s * .95; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1 - depth, t); g.gain.linearRampToValueAtTime(1, t + S16 * 3.4); }
+        const ss = step; if (ui) this.timers.push(setTimeout(() => ui(ss % 16, Math.floor(ss / 16) % 4), Math.max(0, (t - ac.currentTime) * 1000)));
+        if (this.timers.length > 300) this.timers.splice(0, 150);
+        next += S16; step = (step + 1) % 64;
+      }
+    };
+    go(); this.id = setInterval(go, 25);
+  }
+};
+
+/* ================= Spielstand ================= */
+const store = { get(k, d) { try { const v = localStorage.getItem('gt2-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gt2-' + k, JSON.stringify(v)); } catch (e) {} } };
+const G = {
+  screen: store.get('seen', false) ? 'home' : 'intro',
+  rating: store.get('rating', 1000), hist: store.get('hist', [1000]), best: store.get('best', 0),
+  pr: store.get('pr', {}),                     // Puzzle-Ratings je Fehlertyp
+  sessionStart: null, track: null, owned: null, remix: false, done: false, name: ''
+};
+function newSession() {
+  const tc = .55 + Math.random() * .3, ts = .45 + Math.random() * .25;
+  G.target = { drums: JSON.parse(JSON.stringify(DRUM_TARGET)), bass: ROOTS.slice(), pad: { c: tc, s: ts } };
+  G.track = JSON.parse(JSON.stringify(G.target));   // Vorlage = 80-%-Track
+  G.owned = { drums: false, bass: false, pad: false };
+  G.sessionStart = G.rating; G.done = false;
+  G.name = 'Track ' + (1000 + rnd(9000)) + ' · f-Moll · 124 BPM';
+}
+const save = () => { store.set('rating', G.rating); store.set('hist', G.hist); store.set('best', G.best); store.set('pr', G.pr); };
+
+/* ================= Puzzle-Generatoren (Zufallsfehler) ================= */
+const BASE_PR = { 'drum-Kick': 850, 'drum-Clap': 950, 'drum-Hi-Hat': 1050, bass: 1080, 'pad-dark': 1050, 'pad-bright': 1150, 'pad-flat': 1100, 'pad-chop': 1200 };
+const prOf = k => G.pr[k] ?? BASE_PR[k];
+function genDrums() {
+  const row = ['Kick', 'Clap', 'Hi-Hat'][rnd(3)];
+  const bad = JSON.parse(JSON.stringify(DRUM_TARGET)), list = bad[row];
+  let i, to, n = 0; do { i = rnd(list.length); to = list[i] + (Math.random() < .5 ? 1 : -1); n++; } while ((to < 0 || to > 7 || list.includes(to)) && n < 60);
+  const from = list[i]; list[i] = to;
+  const sym = { Kick: 'Der Puls hinkt. An einer Stelle fehlt der Boden unter den Füßen.', Clap: 'Etwas klatscht an der falschen Stelle. Der Groove kippt.', 'Hi-Hat': 'Das Zischen läuft unruhig. Der Groove holpert.' }[row];
+  const why = { Kick: 'Im House schlägt der Kick auf jede Zählzeit: 1, 2, 3, 4.', Clap: 'Die Clap gehört auf 2 und 4, den Backbeat.', 'Hi-Hat': 'Die Hi-Hat sitzt auf den „und“-Zeiten zwischen den Kicks.' }[row];
+  return { kind: 'drums', key: 'drum-' + row, sym, why: `${why} ${row === 'Kick' ? 'Er' : 'Sie'} saß auf „${COUNT[to]}“ (Feld ${to + 1}) statt auf „${COUNT[from]}“ (Feld ${from + 1}).`, bad: { drums: bad } };
+}
+function genBass() {
+  const bar = rnd(4), dir = Math.random() < .5 ? 1 : -1, bass = ROOTS.slice(); bass[bar] = ROOTS[bar] + dir;
+  const opts = ROOTS.map((r, i) => { const d1 = i === bar ? dir : (Math.random() < .5 ? 1 : -1); const o = [r, r + d1, r + 6, r + (Math.random() < .5 ? 2 : -2)]; for (let k = o.length - 1; k > 0; k--) { const j = rnd(k + 1); [o[k], o[j]] = [o[j], o[k]]; } return o; });
+  return { kind: 'bass', key: 'bass', bar, opts, sym: 'Irgendwo beißt sich der Bass mit der Fläche. Es klingt schief.',
+    why: `Takt ${bar + 1} spielt ${CHORD_NAMES[bar]}. Der Bass gehört auf den Grundton ${nn(ROOTS[bar])}. ${nn(bass[bar])} liegt einen Halbton daneben und reibt sich.`, bad: { bass } };
+}
+function genPad() {
+  const t = G.target.pad, kind = ['dark', 'bright', 'flat', 'chop'][rnd(4)], pad = { ...t };
+  if (kind === 'dark') pad.c = clamp(t.c - .42); if (kind === 'bright') pad.c = clamp(t.c + .38, 0, 1);
+  if (kind === 'flat') pad.s = 0; if (kind === 'chop') pad.s = 1;
+  if (kind === 'bright' && pad.c - t.c < .25) { pad.c = clamp(t.c - .42); }
+  const sym = { dark: 'Die Fläche klingt, als käme sie hinter einer Wand hervor.', bright: 'Die Fläche ist grell und kratzt in den Ohren.', flat: 'Kick und Fläche kleben aneinander. Nichts atmet.', chop: 'Die Fläche zerhackt sich, sie pumpt nervös.' }[pad.c < t.c - .3 ? 'dark' : kind];
+  const real = pad.c < t.c - .3 ? 'dark' : kind;
+  const why = { dark: 'Der Lowpass-Filter war fast zu. Erst mit offenerem Cutoff kommen die Obertöne durch.', bright: 'Der Cutoff stand zu weit offen. Etwas zurück, und die Fläche wird warm statt grell.', flat: 'Sidechain war aus. Wenn die Fläche bei jedem Kick kurz Platz macht, atmet der Groove.', chop: 'Sidechain war viel zu stark. Mit weniger Tiefe pumpt es, ohne zu zerhacken.' }[real];
+  return { kind: 'pad', key: 'pad-' + real, sym, why, bad: { pad } };
+}
+const GEN = { drums: genDrums, bass: genBass, pad: genPad };
+
+/* ================= Elo (zweiseitig) ================= */
+function elo(key, score) {
+  const pr = prOf(key), E = 1 / (1 + 10 ** ((pr - G.rating) / 400));
+  let d = Math.round(32 * (score - E)); if (d === 0) d = score >= E ? 1 : -1;
+  G.rating += d; G.pr[key] = pr - d; G.hist.push(G.rating); if (G.hist.length > 40) G.hist.shift(); save();
+  return { d, pr, prNew: pr - d };
+}
+
+/* ================= Puzzle-Laufzeit ================= */
+let P = null;   // { gen, kind, work, bad, view, checked, solved, hint, result, rush }
+let R = null;   // Rush
+function startPuzzle(kind, rush) {
+  const gen = GEN[kind]();
+  const base = JSON.parse(JSON.stringify(rush ? { drums: DRUM_TARGET, bass: ROOTS, pad: G.rushPad } : G.track));
+  const bad = { ...JSON.parse(JSON.stringify(base)), ...JSON.parse(JSON.stringify(gen.bad)) };
+  const good = rush ? JSON.parse(JSON.stringify({ drums: DRUM_TARGET, bass: ROOTS, pad: G.rushPad })) : JSON.parse(JSON.stringify(G.target));
+  const goodMix = { ...JSON.parse(JSON.stringify(bad)) }; goodMix[kind] = JSON.parse(JSON.stringify(good[kind]));
+  P = { gen, kind, rush: !!rush, work: JSON.parse(JSON.stringify(bad)), bad, goal: goodMix, view: 'work', checked: false, solved: false, hint: false, result: null, sel: null, touched: [false, false, false, false], key: gen.key, prShown: prOf(gen.key) };
+  G.screen = 'puzzle'; render(); play();
+}
+const stateNow = () => P ? (P.view === 'bad' ? P.bad : P.view === 'goal' ? P.goal : P.work) : G.track;
+function play() {
+  SEQ.run(stateNow, (s, bar) => {
+    stage.querySelectorAll('.now').forEach(x => x.classList.remove('now'));
+    if (s % 2 === 0) stage.querySelectorAll(`.cell[data-e="${s / 2}"]`).forEach(x => x.classList.add('now'));
+    const b = stage.querySelector(`.bar[data-b="${bar}"]`); if (b) b.classList.add('now');
+  });
+  G.playing = true; setPlayBtn();
+}
+function stopPlay() { SEQ.stop(); G.playing = false; setPlayBtn(); stage.querySelectorAll('.now').forEach(x => x.classList.remove('now')); }
+function setPlayBtn() { const b = $('#playbtn'); if (b) { b.innerHTML = G.playing ? I.stop('#12141C') : I.play('#12141C'); b.setAttribute('aria-label', G.playing ? 'Stopp' : 'Loop abspielen'); } }
+
+function isFixed() {
+  const w = P.work, g = P.goal;
+  if (P.kind === 'drums') return ['Kick', 'Clap', 'Hi-Hat'].every(n => [...w.drums[n]].sort().join() === [...g.drums[n]].sort().join());
+  if (P.kind === 'bass') return w.bass.every((m, i) => m === g.bass[i]);
+  return Math.abs(w.pad.c - g.pad.c) <= .13 && Math.abs(w.pad.s - g.pad.s) <= .22;
+}
+function check() {
+  const ok = isFixed();
+  blip(ok);
+  if (P.rush) {
+    if (ok) R.score++; else R.strikes++;
+    P.result = { ok, rush: true }; P.solved = true; P.work = JSON.parse(JSON.stringify(P.goal)); P.view = 'work';
+    render();
+    R.timers.push(setTimeout(() => { if (!R) return; if (R.strikes >= 3) endRush(); else nextRush(); }, ok ? 1400 : 2600));
+    return;
+  }
+  if (!P.checked) {     // nur der erste Versuch zählt fürs Rating
+    P.checked = true; P.firstOk = ok;
+    const score = ok ? (P.hint ? .5 : 1) : 0;
+    P.elo = elo(P.key, score);
+  }
+  if (ok) { P.solved = true; P.result = { ok: true }; P.view = 'work'; }
+  else P.result = { ok: false };
+  render();
+}
+function giveUp() {
+  P.work = JSON.parse(JSON.stringify(P.goal)); P.solved = true; P.result = { ok: true, shown: true }; render();
+}
+function finishStation() {
+  if (!P.rush) { G.track[P.kind] = JSON.parse(JSON.stringify(P.work[P.kind])); G.owned[P.kind] = true; }
+  P = null; stopPlay(); G.screen = 'home'; render();
+}
+
+/* ================= Rendering ================= */
+function render() {
+  const v = { intro: vIntro, home: vHome, puzzle: vPuzzle, track: vTrack, done: vDone, rushend: vRushEnd }[G.screen]();
+  stage.innerHTML = v;
+  if (G.screen === 'puzzle' || G.screen === 'track') { setPlayBtn(); knobsUpdate(); }
+}
+function vIntro() {
+  const rows = [['Stellung auf dem Brett', 'Fast fertiger Track mit genau einem Fehler'], ['Taktik finden', 'Fehler nach Gehör finden und selbst reparieren'], ['Elo-Zahl', 'Producer-Rating: steigt und fällt, auch für jedes Puzzle'], ['Puzzle Rush', '2 Minuten gegen DJ Byte: wer repariert mehr?'], ['Partie gewonnen', 'Jede Reparatur wird eine Spur in deinem eigenen Track']];
+  return `<div class="scr" style="flex-direction:row;gap:24px;padding:22px 40px">
+    <div style="width:250px;display:flex;flex-direction:column;gap:10px;justify-content:center">${coach(64)}
+      <div class="tag" style="color:var(--orange)">SO FUNKTIONIERT ES</div>
+      <h1 style="margin:0;font-size:30px;font-weight:900;line-height:1.05">Groove-Taktik: Track-Rettung</h1>
+      <p style="margin:0;color:var(--soft);font-size:14px">Wie Schach-Taktik, nur mit Musik. Kopfhörer empfohlen.</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center">
+      <div style="display:grid;grid-template-columns:150px 20px 1fr;gap:6px 8px;font-size:13px;align-items:center">
+        <div class="tag" style="color:var(--mut)">SCHACH</div><div></div><div class="tag" style="color:var(--lime)">HIER</div>
+        ${rows.map(([a, b]) => `<div class="card" style="padding:8px 10px;font-weight:900">${a}</div><div style="color:var(--mut);text-align:center">→</div><div class="card" style="padding:8px 10px;font-weight:800">${b}</div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn" data-act="intro-go">LOS GEHT’S</button></div>
+    </div></div>`;
+}
+function spark() {
+  const h = G.hist, mn = Math.min(...h) - 10, mx = Math.max(...h) + 10;
+  const pts = h.map((v, i) => `${(h.length < 2 ? 0 : i / (h.length - 1) * 200).toFixed(1)},${(36 - (v - mn) / (mx - mn) * 32).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 200 38" style="width:100%;height:38px" role="img" aria-label="Rating-Verlauf"><polyline points="${pts}" fill="none" stroke="#4CC9F0" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+const STATIONS = [['drums', 'Drums', 'Kick, Clap, Hi-Hat · 8 Felder'], ['bass', 'Bass', 'Grundtöne in f-Moll'], ['pad', 'Fläche & Sound', 'Filter und Sidechain']];
+function vHome() {
+  const nextIdx = STATIONS.findIndex(s => !G.owned[s[0]]);
+  const nodes = STATIONS.map(([k, n, d], i) => {
+    const done = G.owned[k], cur = i === nextIdx;
+    return `<button data-act="${done ? 'redo' : cur ? 'station' : 'locked'}" data-k="${k}" style="flex:1;border:0;border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;background:${done ? '#1F3A1A' : cur ? 'var(--cyan)' : 'var(--panel)'};color:${cur ? '#12141C' : 'var(--ink)'};box-shadow:0 4px 0 ${done ? '#14290f' : cur ? '#2C8DB0' : '#14161F'}">
+      <span class="tag" style="color:${cur ? '#12141C' : done ? 'var(--lime)' : 'var(--mut)'}">STATION ${i + 1}${done ? ' · FERTIG' : cur ? ' · JETZT' : ''}</span>
+      <span style="font-size:17px;font-weight:900">${n}</span><span style="font-size:12px;font-weight:700;opacity:.85">${d}</span></button>`;
+  }).join('<div style="align-self:center;color:#3A3F52;font-weight:900">›</div>');
+  const allDone = nextIdx === -1;
+  const lane = (k, n) => `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800"><span>${n}</span><span style="color:${G.owned[k] ? 'var(--lime)' : 'var(--mut)'}">${G.owned[k] ? 'deine Spur' : 'Vorlage'}</span></div>`;
+  return `<div class="scr" style="padding:14px 40px;gap:12px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div><div class="tag" style="color:var(--orange)">LERNPFAD · SESSION</div><div style="font-size:22px;font-weight:900">Rette den Track, Spur für Spur</div></div>
+      <div style="display:flex;gap:8px"><div class="chip" style="color:var(--cyan)">Rating ${G.rating}</div><button class="chip" data-act="intro" style="border:0;color:var(--mut)">Schach → Musik</button></div>
+    </div>
+    <div style="display:flex;gap:8px;height:96px">${nodes}<div style="align-self:center;color:#3A3F52;font-weight:900">›</div>
+      <button data-act="${allDone ? 'track' : 'locked'}" style="flex:1;border:0;border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;background:${allDone ? 'var(--lime)' : 'var(--panel)'};color:${allDone ? '#12141C' : 'var(--ink)'};box-shadow:0 4px 0 ${allDone ? '#5E9A2B' : '#14161F'}">
+      <span class="tag" style="color:${allDone ? '#12141C' : 'var(--mut)'}">FINALE</span><span style="font-size:17px;font-weight:900">Dein Track</span><span style="font-size:12px;font-weight:700;opacity:.85">anhören, Remix nach Regeln</span></button>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:12px">
+      <div class="card" style="display:flex;flex-direction:column;gap:5px"><div class="tag" style="color:var(--mut)">${G.name.toUpperCase()}</div>${lane('drums', 'Drums')}${lane('bass', 'Bass')}${lane('pad', 'Fläche')}
+        <button class="btn ghost" data-act="listen" style="height:36px;margin-top:auto">${G.playing ? 'Stopp' : 'Track anhören'}</button></div>
+      <div class="card" style="display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between"><span class="tag" style="color:var(--mut)">PRODUCER-RATING</span><span style="font-size:12px;font-weight:900;color:${G.rating - G.sessionStart >= 0 ? 'var(--lime)' : 'var(--red)'}">${G.rating - G.sessionStart >= 0 ? '+' : ''}${G.rating - G.sessionStart} heute</span></div>
+        <div style="font-size:32px;font-weight:900;color:var(--cyan);line-height:1.1">${G.rating}</div><div style="margin-top:auto">${spark()}</div></div>
+      <button data-act="rush" style="border:0;border-radius:16px;background:var(--violet);color:#12141C;box-shadow:0 4px 0 #6D55C4;text-align:left;padding:12px 14px;display:flex;gap:10px;align-items:center">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="tag">2 MIN · 3 FEHLER = AUS</span><span style="font-size:18px;font-weight:900;line-height:1.1">Puzzle Rush gegen DJ Byte</span><span style="font-size:12px;font-weight:700">Bot-Rating 1150${G.best ? ' · Rekord ' + G.best : ''}</span></span>${bot(40)}</button>
+    </div></div>`;
+}
+function topBar() {
+  const left = P.rush
+    ? `<div class="chip">${I.clock}<span id="rtime">${fmt(R.left)}</span></div><div class="chip" aria-label="${R.strikes} von 3 Fehlern">${[0, 1, 2].map(i => `<span style="width:11px;height:11px;border-radius:50%;background:${i < R.strikes ? 'var(--red)' : 'var(--line)'}"></span>`).join('')}</div><div style="flex:1"></div><div class="chip" style="color:var(--lime)">Du ${R.score}</div><div class="chip" style="color:var(--violet)">DJ Byte <span id="rbot">${R.bot}</span></div>`
+    : `<div class="chip" style="color:var(--orange)">Station ${STATIONS.findIndex(s => s[0] === P.kind) + 1} · ${STATIONS.find(s => s[0] === P.kind)[1]}</div><div style="flex:1"></div><div class="chip" style="color:var(--cyan)">Rating ${G.rating}</div>`;
+  return `<div class="top"><button class="x" data-act="quit" aria-label="Zurück">${I.x}</button>${left}<div class="chip" style="color:var(--mut)">Puzzle ${P.prShown}</div></div>`;
+}
+function vPuzzle() {
+  const r = P.result;
+  const ab = P.solved ? `<div class="seg" role="group" aria-label="Vorher oder nachher"><button data-act="view" data-v="bad" aria-pressed="${P.view === 'bad'}">Vorher</button><button data-act="view" data-v="work" aria-pressed="${P.view !== 'bad'}">Nachher</button></div>`
+    : `<button class="btn ghost" data-act="target" aria-pressed="${P.view === 'goal'}" style="height:40px;padding:0 10px;${P.view === 'goal' ? 'background:var(--ink);color:#12141C' : ''}" ${P.rush ? 'disabled' : ''}>${I.ear} Ziel hören${P.rush ? '' : ' (½)'}</button>`;
+  const left = `<div style="width:230px;display:flex;flex-direction:column;gap:10px;flex:none">
+      <div class="card" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px">${coach(40)}<div><div class="tag" style="color:var(--orange)">SYMPTOM</div><div style="font-size:14px;font-weight:800;line-height:1.3">${P.gen.sym}</div></div></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn cyan" id="playbtn" data-act="play" style="width:56px;padding:0;display:grid;place-items:center;flex:none"></button>${ab}</div>
+      ${P.view === 'goal' ? '<div style="font-size:12px;color:var(--cyan);font-weight:800">Du hörst gerade das Ziel. Tipp erneut, um zu deinem Stand zurückzukehren.</div>' : P.view === 'bad' ? '<div style="font-size:12px;color:var(--mut);font-weight:800">Du hörst den kaputten Ausgangs-Loop.</div>' : ''}
+    </div>`;
+  const right = { drums: instDrums, bass: instBass, pad: instPad }[P.kind]();
+  let foot;
+  if (!r) foot = `<div class="foot"><div style="flex:1;font-size:13px;color:var(--mut);font-weight:700">${{ drums: 'Finde den Fehler und setz die Felder selbst richtig.', bass: 'Tippe einen Takt an und wähle seinen Ton. Nur dein Ohr entscheidet.', pad: 'Dreh an den Reglern, bis die Fläche richtig sitzt. Ziehen oder Pfeiltasten.' }[P.kind]}</div><button class="btn" data-act="check">PRÜFEN</button></div>`;
+  else if (r.rush) foot = `<div class="foot ${r.ok ? 'ok' : 'bad'}"><span style="width:40px;height:40px;border-radius:50%;background:${r.ok ? 'var(--lime)' : 'var(--red)'};display:grid;place-items:center;flex:none">${r.ok ? I.check('#12141C') : I.cross('#12141C')}</span><div style="flex:1"><h3>${r.ok ? 'Repariert!' : 'Daneben. So klingt es richtig.'}</h3><p>${P.gen.why}</p></div></div>`;
+  else if (r.ok) {
+    const e = P.elo, d = e ? `<span class="delta">${e.d > 0 ? '+' : ''}${e.d}</span>` : '';
+    foot = `<div class="foot ${r.shown ? 'info' : 'ok'}"><span style="width:40px;height:40px;border-radius:50%;background:${r.shown ? 'var(--cyan)' : 'var(--lime)'};display:grid;place-items:center;flex:none">${I.check('#12141C')}</span>
+      <div style="flex:1"><h3>${r.shown ? 'Lösung gezeigt' : P.firstOk ? (P.hint ? 'Repariert, mit Ziel-Hilfe' : 'Repariert!') : 'Repariert, im zweiten Anlauf'} ${d} <span style="font-size:12px;color:var(--soft)">Puzzle ${e ? e.pr + ' → ' + e.prNew : ''}</span></h3><p>${P.gen.why}</p></div>
+      <button class="btn ${r.shown ? 'cyan' : ''}" data-act="finish">SPUR ÜBERNEHMEN</button></div>`;
+  } else {
+    const e = P.elo;
+    foot = `<div class="foot bad"><span style="width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none">${I.cross('#12141C')}</span>
+      <div style="flex:1"><h3>Noch nicht repariert ${e ? `<span class="delta">${e.d}</span>` : ''}</h3><p>Das Symptom ist noch da. Hör noch einmal hin. Das Rating zählt nur den ersten Versuch.</p></div>
+      <button class="btn ghost" data-act="giveup">Lösung zeigen</button><button class="btn red" data-act="retry">NOCHMAL</button></div>`;
+  }
+  return `<div class="scr">${topBar()}<div style="display:flex;gap:16px;flex:1;padding-bottom:80px">${left}<div style="flex:1;display:flex;flex-direction:column;gap:8px">${right}</div></div></div>${foot}`;
+}
+const locked = () => !!(P && P.result && (P.result.ok || P.result.rush)) || (P && P.result && !P.result.ok);
+function cellStyle(n, e, on) { return `background:${on ? COL[n][0] : (e % 2 === 0 ? '#262A38' : '#1C1F2B')};box-shadow:0 3px 0 ${on ? COL[n][1] : '#0B0C12'}`; }
+function drumGrid(st, lockRows) {
+  return `<div style="display:flex;flex-direction:column;gap:7px">
+    <div style="display:flex;gap:6px;padding-left:66px">${COUNT.map((c, e) => `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;color:${e % 2 ? '#6B7186' : 'var(--soft)'}">${c}</div>`).join('')}</div>
+    ${['Kick', 'Clap', 'Hi-Hat'].map(n => `<div style="display:flex;gap:6px;align-items:center"><div style="width:60px;font-size:13px;font-weight:900;color:${COL[n][0]};display:flex;align-items:center;gap:4px">${n}${lockRows && lockRows.includes(n) ? I.lock('#6B7186') : ''}</div>
+      ${COUNT.map((c, e) => `<button class="cell${lockRows && lockRows.includes(n) ? ' lock' : ''}" data-act="cell" data-r="${n}" data-e="${e}" aria-label="${n} auf ${c === '+' ? 'und' : c}, Feld ${e + 1}" aria-pressed="${st.drums[n].includes(e)}" style="${cellStyle(n, e, st.drums[n].includes(e))}"></button>`).join('')}</div>`).join('')}
+  </div>`;
+}
+function instDrums() { const st = P.view === 'bad' ? P.bad : P.view === 'goal' && !P.solved ? P.work : (P.view === 'goal' ? P.goal : P.work); return `<div class="tag" style="color:var(--lime)">DRUMS · 8 FELDER · 1 TAKT</div>${drumGrid(st)}`; }
+function instBass() {
+  const sel = P.sel, st = P.view === 'bad' ? P.bad : P.work;
+  const bars = [0, 1, 2, 3].map(b => `<button class="bar${sel === b ? ' sel' : ''}" data-act="bar" data-b="${b}" aria-label="Takt ${b + 1}${P.touched[b] || P.solved ? ', Ton ' + nn(st.bass[b]) : ''}"><span style="font-size:11px;color:var(--mut)">TAKT ${b + 1}</span><span style="font-size:20px">${P.touched[b] || P.solved ? nn(st.bass[b]) : '?'}</span>${P.solved ? `<span style="font-size:10px;color:var(--mut)">${CHORD_NAMES[b]}</span>` : ''}</button>`).join('');
+  const opts = sel === null ? [0, 1, 2, 3].map(() => `<button class="note" disabled style="opacity:.4">·</button>`).join('')
+    : P.gen.opts[sel].map(m => `<button class="note${P.touched[sel] && st.bass[sel] === m ? ' on' : ''}" data-act="note" data-m="${m}" aria-label="Ton ${nn(m)} für Takt ${sel + 1}">${nn(m)}</button>`).join('');
+  return `<div class="tag" style="color:var(--cyan)">BASS · 4 TAKTE · f-MOLL</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${bars}</div>
+    <div style="font-size:12px;color:var(--mut);font-weight:800">${sel === null ? 'Erst einen Takt antippen. Die Töne bleiben verdeckt, bis du selbst einen wählst.' : 'Ton für Takt ' + (sel + 1) + ' wählen. Er erklingt sofort im Loop.'}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opts}</div>`;
+}
+function knobHTML(id, name, c) {
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+    <div class="knob" role="slider" tabindex="0" data-k="${id}" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" style="width:96px;height:96px;touch-action:none;cursor:ns-resize">
+      <svg width="96" height="96" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" stroke="#2A2E3D" stroke-width="7" fill="none" stroke-dasharray="141 189" transform="rotate(135 38 38)" stroke-linecap="round"/><circle class="arc" cx="38" cy="38" r="30" stroke="${c}" stroke-width="7" fill="none" stroke-dasharray="0 189" transform="rotate(135 38 38)" stroke-linecap="round"/><circle cx="38" cy="38" r="19" fill="#2A2E3D"/><line class="ptr" x1="38" y1="38" x2="38" y2="22" stroke="#F4F5F8" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div style="font-size:13px;font-weight:900">${name}</div><div class="kv" data-v="${id}" style="font-size:12px;font-weight:800;color:var(--mut)"></div></div>`;
+}
+function instPad() {
+  return `<div class="tag" style="color:var(--pink)">FLÄCHE · LOWPASS-FILTER &amp; SIDECHAIN</div>
+    <div class="card" style="flex:1;display:flex;align-items:center;justify-content:space-around">${knobHTML('c', 'Cutoff', '#9BE15D')}${knobHTML('s', 'Sidechain', '#FF6FB1')}
+      <div style="width:170px;font-size:12px;color:var(--soft);font-weight:700;line-height:1.45">Kein Zielwert auf dem Bildschirm: Ob es stimmt, entscheidet dein Ohr. „Ziel hören“ hilft, kostet aber die Hälfte.</div></div>`;
+}
+function knobTarget() { return G.screen === 'track' ? G.track.pad : P && P.view === 'bad' ? P.bad.pad : P ? P.work.pad : null; }
+function knobsUpdate() {
+  const pad = knobTarget(); if (!pad) return;
+  stage.querySelectorAll('.knob').forEach(el => {
+    const v = pad[el.dataset.k], a = -135 + 270 * v;
+    el.querySelector('.arc').setAttribute('stroke-dasharray', `${(141 * v).toFixed(1)} 189`);
+    const p = el.querySelector('.ptr'); p.setAttribute('x2', (38 + 16 * Math.sin(a * Math.PI / 180)).toFixed(1)); p.setAttribute('y2', (38 - 16 * Math.cos(a * Math.PI / 180)).toFixed(1));
+    el.setAttribute('aria-valuenow', Math.round(v * 100));
+  });
+  stage.querySelectorAll('.kv').forEach(el => { el.textContent = el.dataset.v === 'c' ? Math.round(cutHz(pad.c)) + ' Hz' : Math.round(pad.s * 100) + ' %'; });
+}
+
+/* Finale: Dein Track mit Remix nach Regeln */
+function vTrack() {
+  const t = G.track;
+  const bassBtns = [0, 1, 2, 3].map(b => { const off = t.bass[b] - ROOTS[b]; const lab = off === 0 ? 'Grundton' : off === 7 ? 'Quinte' : 'Oktave';
+    return `<button class="bar" data-act="rbass" data-b="${b}" aria-label="Takt ${b + 1}, ${CHORD_NAMES[b]}: Bass ${nn(t.bass[b])}, ${lab}. Antippen zum Wechseln" style="height:68px"><span style="font-size:10px;color:var(--mut)">TAKT ${b + 1}</span><span style="font-size:16px">${nn(t.bass[b])}</span><span style="font-size:10px;color:var(--cyan)">${lab}</span></button>`; }).join('');
+  return `<div class="scr" style="gap:8px">
+    <div class="top"><button class="x" data-act="quit" aria-label="Zurück">${I.x}</button><div class="chip" style="color:var(--lime)">FINALE · ${G.name}</div><div style="flex:1"></div>
+      <button class="btn cyan" id="playbtn" data-act="play" style="width:52px;height:38px;padding:0;display:grid;place-items:center"></button></div>
+    <div style="display:flex;gap:14px;flex:1;padding-bottom:78px">
+      <div style="flex:1.25;display:flex;flex-direction:column;gap:6px"><div class="tag" style="color:var(--lime)">DRUMS · KICK &amp; CLAP GESPERRT (FUNDAMENT)</div>${drumGrid(t, ['Kick', 'Clap'])}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <div class="tag" style="color:var(--cyan)">BASS · GRUNDTON, QUINTE ODER OKTAVE</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${bassBtns}</div>
+        <div class="tag" style="color:var(--pink);margin-top:4px">FLÄCHE · FREI</div>
+        <div style="display:flex;justify-content:space-around;transform:scale(.82);transform-origin:top center;height:120px">${knobHTML('c', 'Cutoff', '#9BE15D')}${knobHTML('s', 'Sidechain', '#FF6FB1')}</div>
+      </div>
+    </div></div>
+    <div class="foot info"><div style="flex:1"><h3>Remix ist freiwillig, aber mit Regeln</h3><p>Hats frei (mindestens 2 Schläge) · Bass nur Grundton, Quinte oder Oktave · Fläche frei. Kick und Clap bleiben stehen, damit das Fundament hält.</p></div>
+      <button class="btn" data-act="trackdone">TRACK FERTIG</button></div>`;
+}
+function vDone() {
+  const d = G.rating - G.sessionStart;
+  return `<div class="scr" style="flex-direction:row;align-items:center;gap:28px;padding:22px 40px">
+    <div style="width:220px;display:flex;flex-direction:column;align-items:center;gap:10px">${coach(120)}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div><div class="tag" style="color:var(--lime)">SESSION GESCHAFFT</div><h1 style="margin:2px 0 0;font-size:30px;font-weight:900;line-height:1.1">${G.name.split(' · ')[0]} gehört dir</h1>
+      <p style="margin:6px 0 0;color:var(--soft);font-weight:700">Drei Spuren selbst repariert${G.remixed ? ' und nach Regeln geremixt' : ''}. Im fertigen Produkt käme hier der Export als MIDI und Einzelspuren für deine DAW.</p></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+        ${[['RATING', G.rating, 'var(--cyan)'], ['HEUTE', (d >= 0 ? '+' : '') + d, d >= 0 ? 'var(--lime)' : 'var(--red)'], ['SPUREN', '3 / 3', 'var(--orange)']].map(([l, v, c]) => `<div style="border:2px solid ${c};border-radius:16px;overflow:hidden"><div style="background:${c};color:#12141C;font-size:11px;font-weight:900;text-align:center;padding:4px;letter-spacing:1px">${l}</div><div style="font-size:24px;font-weight:900;text-align:center;padding:8px 0">${v}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="listen">${G.playing ? 'Stopp' : 'Nochmal anhören'}</button><button class="btn violet" data-act="rush">Puzzle Rush</button><button class="btn" data-act="newsession">NEUE SESSION</button></div>
+    </div></div>`;
+}
+function vRushEnd() {
+  const win = R.score > R.bot, tie = R.score === R.bot;
+  return `<div class="scr" style="flex-direction:row;align-items:center;gap:28px;padding:22px 40px">
+    <div style="width:200px;display:flex;flex-direction:column;align-items:center;gap:8px">${bot(110)}<div style="font-weight:900;color:var(--violet)">DJ Byte · 1150</div></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div><div class="tag" style="color:var(--violet)">PUZZLE RUSH · ${R.reason}</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:900;line-height:1.1">${win ? 'Gewonnen!' : tie ? 'Unentschieden' : 'DJ Byte war besser'}</h1>
+      <p style="margin:4px 0 0;color:var(--soft);font-weight:700">DJ Byte löst jedes Puzzle mit der Wahrscheinlichkeit, die sein Rating gegen das Puzzle-Rating ergibt.</p></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${[['DU', R.score, 'var(--lime)'], ['DJ BYTE', R.bot, 'var(--violet)'], ['REKORD', G.best, 'var(--orange)']].map(([l, v, c]) => `<div style="border:2px solid ${c};border-radius:16px;overflow:hidden"><div style="background:${c};color:#12141C;font-size:11px;font-weight:900;text-align:center;padding:4px;letter-spacing:1px">${l}</div><div style="font-size:26px;font-weight:900;text-align:center;padding:8px 0">${v}</div></div>`).join('')}</div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="home">Zum Lernpfad</button><button class="btn violet" data-act="rush">NOCHMAL</button></div>
+    </div></div>`;
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* ================= Rush ================= */
+function startRush() {
+  stopRush();
+  G.rushPad = { c: .7, s: .6 };
+  R = { left: 120, score: 0, bot: 0, strikes: 0, timers: [] };
+  R.iv = setInterval(() => { R.left--; const t = $('#rtime'); if (t) t.textContent = fmt(R.left); if (R.left <= 0) endRush(); }, 1000);
+  const botTurn = () => { if (!R) return; R.timers.push(setTimeout(() => { if (!R) return; const pr = 1000 + rnd(150); if (Math.random() < 1 / (1 + 10 ** ((pr - 1150) / 400))) { R.bot++; const b = $('#rbot'); if (b) b.textContent = R.bot; } botTurn(); }, 7000 + rnd(6000))); };
+  botTurn(); nextRush();
+}
+function nextRush() { startPuzzle(Math.random() < .5 ? 'drums' : 'bass', true); }
+function stopRush() { if (R) { clearInterval(R.iv); R.timers.forEach(clearTimeout); } }
+function endRush() { if (!R || G.screen === 'rushend') return; stopRush(); stopPlay(); R.reason = R.strikes >= 3 ? '3 FEHLER' : 'ZEIT ABGELAUFEN'; G.best = Math.max(G.best, R.score); save(); P = null; G.screen = 'rushend'; render(); }
+
+/* ================= Eingaben ================= */
+stage.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case 'intro-go': store.set('seen', true); G.screen = 'home'; render(); break;
+    case 'intro': stopPlay(); G.screen = 'intro'; render(); break;
+    case 'station': case 'redo': A(); stopPlay(); startPuzzle(b.dataset.k); break;
+    case 'locked': { b.querySelector('span:last-child').textContent = 'Erst die Station davor'; setTimeout(() => render(), 1200); break; }
+    case 'listen': if (G.playing) stopPlay(); else { P = null; play(); } render(); break;
+    case 'track': A(); stopPlay(); P = null; G.remixed = false; G.screen = 'track'; render(); play(); break;
+    case 'rush': A(); stopPlay(); startRush(); break;
+    case 'home': stopPlay(); stopRush(); R = null; P = null; G.screen = 'home'; render(); break;
+    case 'quit': stopPlay(); if (P && P.rush) { stopRush(); R = null; } P = null; G.screen = 'home'; render(); break;
+    case 'play': if (G.playing) stopPlay(); else play(); break;
+    case 'target': P.view = P.view === 'goal' ? 'work' : 'goal'; if (P.kind === 'pad' || P.kind === 'bass' || P.kind === 'drums') { if (P.view === 'goal') P.hint = true; } render(); if (!G.playing) play(); break;
+    case 'view': P.view = b.dataset.v; render(); if (!G.playing) play(); break;
+    case 'check': A(); P.view = 'work'; check(); break;
+    case 'retry': P.result = null; render(); break;
+    case 'giveup': giveUp(); break;
+    case 'finish': finishStation(); break;
+    case 'cell': {
+      const n = b.dataset.r, e = +b.dataset.e;
+      if (G.screen === 'track') {
+        if (n !== 'Hi-Hat') { return; }
+        const arr = G.track.drums[n], on = arr.includes(e); G.track.drums[n] = on ? arr.filter(x => x !== e) : [...arr, e]; G.remixed = true;
+        if (!on) { A(); hit(n); } b.setAttribute('style', cellStyle(n, e, !on)); b.setAttribute('aria-pressed', !on); return;
+      }
+      if (P.result || P.view !== 'work') { if (P.view !== 'work') { P.view = 'work'; render(); } return; }
+      const arr = P.work.drums[n], on = arr.includes(e);
+      P.work.drums[n] = on ? arr.filter(x => x !== e) : [...arr, e];
+      if (!on) { A(); hit(n); }
+      b.setAttribute('style', cellStyle(n, e, !on)); b.setAttribute('aria-pressed', !on);
+      break;
+    }
+    case 'bar': if (P.result) return; P.view = 'work'; P.sel = +b.dataset.b; render(); break;
+    case 'note': {
+      if (P.result) return; const m = +b.dataset.m; P.work.bass[P.sel] = m; P.touched[P.sel] = true;
+      A(); pluck(ac.currentTime + .01, m, 900, master, .35, .3); render(); break;
+    }
+    case 'rbass': { const i = +b.dataset.b, off = G.track.bass[i] - ROOTS[i], nx = off === 0 ? 7 : off === 7 ? 12 : 0; G.track.bass[i] = ROOTS[i] + nx; G.remixed = true; A(); pluck(ac.currentTime + .01, G.track.bass[i], 900, master, .3, .3); render(); break; }
+    case 'trackdone':
+      if (G.track.drums['Hi-Hat'].length < 2) { const f = stage.querySelector('.foot p'); f.textContent = 'Regel verletzt: Die Hi-Hat braucht mindestens 2 Schläge, sonst fehlt dem Groove die Luft.'; f.style.color = '#FF8A9B'; return; }
+      G.done = true; stopPlay(); G.screen = 'done'; render(); break;
+    case 'newsession': stopPlay(); newSession(); G.screen = 'home'; render(); break;
+  }
+});
+
+/* Regler: ziehen oder Pfeiltasten */
+let drag = null;
+const padObj = () => G.screen === 'track' ? G.track.pad : (P && !P.result && P.view === 'work' ? P.work.pad : null);
+stage.addEventListener('pointerdown', ev => {
+  const k = ev.target.closest('.knob'); if (!k) return; const pad = padObj();
+  if (!pad) { if (P && P.view !== 'work' && !P.result) { P.view = 'work'; render(); } return; }
+  drag = { k: k.dataset.k, y: ev.clientY, v: pad[k.dataset.k] }; k.setPointerCapture(ev.pointerId);
+});
+stage.addEventListener('pointermove', ev => {
+  if (!drag) return; const pad = padObj(); if (!pad) return;
+  const sc = stage.getBoundingClientRect().height / 390;
+  pad[drag.k] = clamp(drag.v + (drag.y - ev.clientY) / sc / 170); if (G.screen === 'track') G.remixed = true; knobsUpdate();
+});
+addEventListener('pointerup', () => { drag = null; });
+stage.addEventListener('keydown', ev => {
+  const k = ev.target.closest('.knob'); if (!k) return; const pad = padObj(); if (!pad) return;
+  const d = { ArrowUp: .03, ArrowRight: .03, ArrowDown: -.03, ArrowLeft: -.03 }[ev.key]; if (!d) return;
+  ev.preventDefault(); pad[k.dataset.k] = clamp(pad[k.dataset.k] + d); if (G.screen === 'track') G.remixed = true; knobsUpdate();
+});
+
+/* ================= Skalierung & Start ================= */
+let rotDismissed = false;
+function fit() {
+  const w = innerWidth, h = innerHeight, phone = Math.min(w, h) < 520;
+  stage.classList.toggle('full', phone && w > h);
+  const pad = phone ? 0 : 40;
+  stage.style.transform = `scale(${Math.min((w - pad) / 844, (h - pad) / 390, 2)})`;
+  $('#rot').classList.toggle('on', !rotDismissed && h > w && w < 700);
+}
+$('#rotok').addEventListener('click', () => { rotDismissed = true; fit(); });
+addEventListener('resize', fit);
+newSession();
+const boot = d => { if (d && typeof d.rating === 'number') Object.assign(G, { rating: d.rating, hist: d.hist, best: d.best, pr: d.pr || {} }); G.sessionStart = G.rating; fit(); render(); };
+window.claude?.hot?.snapshot?.(() => ({ rating: G.rating, hist: G.hist, best: G.best, pr: G.pr }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
