@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Spur für Spur — Helgas Spiel Runde 2</title>
+<style>
+  :root{
+    --bg:#16121f; --bg2:#1d1730; --panel:#221b36; --panel2:#2a2144;
+    --line:#3b2f5e; --text:#f4f0ff; --muted:#b6a9d9; --faint:#8d7fb8;
+    --coral:#ff6b4a; --coral-d:#d94f30; --amber:#ffb340; --amber-d:#d98a1d;
+    --violet:#9b7bff; --cyan:#39c2d7; --cyan-d:#23879a; --ink:#171126;
+    --ok:#39c2d7; --err:#ff5470;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(155,123,255,.28), transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, rgba(255,107,74,.18), transparent 60%),
+      linear-gradient(160deg,var(--bg2),var(--bg) 55%);
+    color:var(--text);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;border:none;min-height:44px}
+  button:disabled{cursor:default;opacity:.55}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .app{max-width:1280px;margin:0 auto;padding:12px 14px 18px}
+
+  /* ---------- Kopf / HUD ---------- */
+  header{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:10px 16px;border:1px solid var(--line);border-radius:18px;
+    background:rgba(34,27,54,.82);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;flex-shrink:0;
+    background:linear-gradient(145deg,var(--coral),var(--amber));
+    display:grid;place-items:center;color:var(--ink);
+    font-weight:900;font-size:19px;letter-spacing:-.03em;
+    box-shadow:0 6px 18px rgba(255,107,74,.35);
+  }
+  .brand h1{margin:0;font-size:20px;letter-spacing:.02em;line-height:1.05}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .path{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .path .dot{
+    width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:800;border:2px solid var(--line);color:var(--faint);
+    background:var(--panel2);
+  }
+  .path .dot.done{background:var(--cyan);border-color:var(--cyan);color:var(--ink)}
+  .path .dot.now{border-color:var(--amber);color:var(--amber)}
+  .path .dot.failed{background:transparent;border-color:var(--err);color:var(--err)}
+  .path .link{width:12px;height:2px;background:var(--line);border-radius:2px}
+  .hud{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:700;white-space:nowrap}
+  .hud .lab{display:block;font-size:10px;letter-spacing:.08em;color:var(--faint);font-weight:800}
+  .hud .val{font-size:17px}
+  .elo-val{color:var(--amber)} .puz-val{color:var(--violet)} .time-val{color:var(--cyan)}
+
+  /* ---------- Querformat-Hinweis ---------- */
+  .rotate-banner{
+    display:none;margin-top:12px;padding:12px 14px;border-radius:16px;
+    border:1px dashed var(--amber);background:rgba(255,179,64,.09);
+    align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .rotate-banner p{margin:0;font-size:13.5px;color:var(--text);flex:1;min-width:180px}
+  .rotate-banner .hint{color:var(--muted);font-size:12.5px;width:100%}
+  @media (orientation:portrait) and (max-width:860px){
+    .rotate-banner.show{display:flex}
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    display:grid;grid-template-columns:302px 1fr 232px;gap:12px;margin-top:12px;
+    align-items:stretch;
+  }
+  .panel{
+    background:rgba(34,27,54,.88);border:1px solid var(--line);border-radius:18px;
+    padding:16px;display:flex;flex-direction:column;min-height:0;
+  }
+  .panel h2{margin:0;font-size:17px;line-height:1.2}
+  .sub{color:var(--muted);font-size:12.5px;margin:4px 0 0;line-height:1.4}
+
+  /* Coach */
+  .coach-head{display:flex;gap:11px;align-items:center;margin-bottom:12px}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--violet),#6a4bd8);color:#fff;
+    font-weight:900;font-size:20px;border:2px solid rgba(255,255,255,.25);
+  }
+  .coach-head strong{display:block;font-size:15px}
+  .coach-head span{color:var(--muted);font-size:12px}
+  .phase{display:flex;gap:6px;margin-bottom:12px}
+  .phase span{
+    flex:1;text-align:center;font-size:11px;font-weight:800;letter-spacing:.04em;
+    padding:7px 2px;border-radius:9px;background:var(--panel2);color:var(--faint);
+    border:1px solid var(--line);
+  }
+  .phase span.on{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+  .speech{
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:12px 13px;font-size:14px;line-height:1.5;
+  }
+  .speech .symptom-tag{
+    display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.09em;
+    color:var(--coral);margin-bottom:5px;
+  }
+  .hint-line{color:var(--muted);font-size:12.5px;line-height:1.45;margin:10px 2px 0}
+  .feedback{
+    display:none;margin-top:12px;border-radius:14px;padding:12px 13px;
+    font-size:13.5px;line-height:1.5;border:1px solid var(--line);background:rgba(0,0,0,.18);
+  }
+  .feedback.show{display:block}
+  .feedback.ok{border-color:var(--cyan)}
+  .feedback.err{border-color:var(--err)}
+  .feedback .elo-delta{font-size:21px;font-weight:900}
+  .feedback .up{color:var(--cyan)} .feedback .down{color:var(--err)}
+  .coach-actions{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{
+    border-radius:13px;font-weight:800;font-size:14px;padding:10px 12px;color:var(--text);
+    background:var(--panel2);border:1px solid var(--line);border-bottom:4px solid rgba(0,0,0,.45);
+    transition:transform .08s ease,filter .12s ease;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn-coral{background:var(--coral);color:#2a0f06;border-color:var(--coral);border-bottom-color:var(--coral-d)}
+  .btn-amber{background:var(--amber);color:#2a1a02;border-color:var(--amber);border-bottom-color:var(--amber-d)}
+  .btn-cyan{background:var(--cyan);color:#04222a;border-color:var(--cyan);border-bottom-color:var(--cyan-d)}
+  .btn-ghost{background:transparent}
+  .btn[aria-pressed="true"]{outline:2px solid #fff;outline-offset:-2px}
+  .mode-badge{
+    display:none;text-align:center;font-size:11.5px;font-weight:900;letter-spacing:.1em;
+    color:var(--amber);
+  }
+  .mode-badge.show{display:block}
+
+  /* Bühne */
+  .stage-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .stage-meta{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap;padding-top:3px}
+  .stage-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 0 6px;min-height:0}
+  .stage-foot{
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding-top:9px;color:var(--faint);font-size:12px;
+  }
+
+  /* Sequenzer */
+  .seq-row,.seq-nums{display:grid;grid-template-columns:74px repeat(var(--n),1fr);gap:6px;align-items:center}
+  .seq-nums .num{text-align:center;font-size:11px;font-weight:700;color:var(--faint)}
+  .seq-nums .num.beat{color:var(--muted)}
+  .seq-nums .num.now{color:var(--amber)}
+  .track-lbl{font-size:12px;font-weight:800;color:var(--muted);line-height:1.2}
+  .track-lbl small{display:block;font-weight:600;color:var(--faint);font-size:10.5px}
+  .step-btn{
+    min-height:52px;border-radius:10px;background:#1b1530;position:relative;
+    border:1px solid #332a55;border-bottom:4px solid rgba(0,0,0,.5);padding:0;
+  }
+  .step-btn.beat-start{background:#251c42}
+  .step-btn.locked{opacity:.75}
+  .step-btn .pip{
+    position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:transparent;
+  }
+  .step-btn.on-kick{background:var(--coral);border-color:var(--coral)}
+  .step-btn.on-snare{background:var(--amber);border-color:var(--amber)}
+  .step-btn.on-hat{background:var(--cyan);border-color:var(--cyan)}
+  .step-btn.on-snare .pip,.step-btn.on-kick .pip,.step-btn.on-hat .pip{color:rgba(23,17,38,.75)}
+  .step-btn.playhead{outline:3px solid #fff;outline-offset:-3px}
+  .step-btn.editable{cursor:pointer}
+  .step-btn.editable:hover{filter:brightness(1.25)}
+
+  /* Bass */
+  .bars-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .bar-card{
+    background:#1b1530;border:2px solid #332a55;border-radius:14px;
+    padding:12px 8px;text-align:center;
+  }
+  .bar-card.playing{border-color:var(--cyan)}
+  .bar-card.focus{border-color:var(--coral)}
+  .bar-card .beat-lab{font-size:11px;color:var(--faint);font-weight:800;letter-spacing:.06em}
+  .bar-card .note{font-size:27px;font-weight:900;margin:4px 0 2px}
+  .bar-card .note-sub{font-size:11px;color:var(--muted)}
+  .bar-card.focus .note-sub{color:var(--coral);font-weight:700}
+  .note-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .note-btn{
+    min-height:64px;border-radius:14px;font-size:21px;font-weight:900;
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-bottom:4px solid rgba(0,0,0,.45);
+  }
+  .note-btn small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+  .note-btn[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .note-btn[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+
+  /* Filter / Mix */
+  .filter-box{background:#140f26;border:1px solid #332a55;border-radius:14px;padding:8px 10px}
+  .filter-box svg{width:100%;height:104px;display:block}
+  .controls-row{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  .slider-card{background:#1b1530;border:1px solid #332a55;border-radius:14px;padding:12px 14px}
+  .slider-lab{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:6px}
+  .slider-lab .val{color:var(--cyan)}
+  input[type="range"]{width:100%;height:36px;accent-color:var(--cyan);cursor:pointer;margin:0}
+  .ab-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ab-btn{min-height:56px;border-radius:14px;font-weight:900;font-size:15px;
+    background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-bottom:4px solid rgba(0,0,0,.45)}
+  .ab-btn small{display:block;font-size:10.5px;font-weight:700}
+  .ab-btn[aria-pressed="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+
+  /* Intro / Ergebnis / Remix */
+  .chess-table{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chess-table .cell{background:#1b1530;border:1px solid #332a55;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4}
+  .chess-table .cell b{display:block;font-size:11px;letter-spacing:.07em;margin-bottom:3px}
+  .chess-table .cell.chess b{color:var(--violet)}
+  .chess-table .cell.music b{color:var(--amber)}
+  .flow3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .flow3 .f{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12.5px;line-height:1.4;color:var(--muted)}
+  .flow3 .f b{display:block;color:var(--text);font-size:13.5px;letter-spacing:.05em;margin-bottom:3px}
+  .mode-pick{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+  .mode-btn{
+    text-align:left;border-radius:16px;padding:14px 16px;color:var(--ink);
+    border-bottom:5px solid rgba(0,0,0,.4);
+  }
+  .mode-btn b{display:block;font-size:17px;margin-bottom:3px}
+  .mode-btn span{font-size:12.5px;line-height:1.4;display:block}
+  .mode-training{background:linear-gradient(145deg,var(--coral),#ff8a5c)}
+  .mode-rush{background:linear-gradient(145deg,var(--amber),#ffc95e)}
+  .big-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .big-stats .bs{background:#1b1530;border:1px solid #332a55;border-radius:14px;padding:14px 6px}
+  .big-stats .bs .v{font-size:27px;font-weight:900}
+  .big-stats .bs .l{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;margin-top:2px}
+  .rule-card{
+    background:rgba(255,179,64,.1);border:1px dashed var(--amber);border-radius:14px;
+    padding:11px 14px;font-size:13.5px;line-height:1.5;
+  }
+  .rule-card b{color:var(--amber)}
+  .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .result-actions .wide{grid-column:1/-1}
+
+  /* Track-Panel */
+  .track-panel h2{font-size:15px}
+  .layers{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .layers li{
+    display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;
+    background:#1b1530;border:1px solid #332a55;font-size:13px;font-weight:700;color:var(--faint);
+  }
+  .layers li .sw{width:14px;height:14px;border-radius:4px;background:#332a55;flex-shrink:0}
+  .layers li.unlocked{color:var(--text)}
+  .layers li.unlocked .sw{box-shadow:0 0 10px currentColor}
+  .layers li .st{margin-left:auto;font-size:10.5px;font-weight:900;letter-spacing:.07em}
+  .layers li.unlocked .st{color:var(--cyan)}
+  .elo-box{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .elo-box .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);font-weight:700}
+  .elo-box .big{font-size:30px;font-weight:900;color:var(--amber)}
+  .elo-box svg{width:100%;height:44px;display:block;margin-top:6px}
+  .elo-note{font-size:11.5px;color:var(--faint);line-height:1.45;margin:8px 0 0}
+
+  /* ---------- Handy Hochformat ---------- */
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .track-panel{order:3}
+    .path{margin-left:0}
+    .seq-row,.seq-nums{grid-template-columns:52px repeat(var(--n),1fr);gap:4px}
+    .seq-row.n16,.seq-nums.n16{grid-template-columns:40px repeat(8,1fr)}
+    .step-btn{min-height:48px}
+    .note-picker{grid-template-columns:repeat(2,1fr)}
+    .controls-row{grid-template-columns:1fr}
+    .mode-pick{grid-template-columns:1fr}
+    .chess-table{grid-template-columns:1fr}
+    .flow3{grid-template-columns:1fr}
+    .brand h1{font-size:18px}
+  }
+  /* ---------- Handy Querformat, wenig Höhe ---------- */
+  @media (orientation:landscape) and (max-height:540px){
+    .app{padding:8px 10px 10px}
+    header{padding:6px 12px;border-radius:14px;gap:10px}
+    .brand-mark{width:34px;height:34px;font-size:15px;border-radius:10px}
+    .brand h1{font-size:16px}
+    .brand p{display:none}
+    .hud .val{font-size:15px}
+    main{grid-template-columns:262px 1fr 204px;gap:9px;margin-top:9px}
+    .panel{padding:11px 12px;border-radius:14px}
+    .coach-head{margin-bottom:8px}
+    .avatar{width:36px;height:36px;font-size:16px}
+    .phase{margin-bottom:8px}
+    .phase span{padding:5px 2px;font-size:10px}
+    .speech{font-size:12.5px;padding:9px 11px;line-height:1.42}
+    .hint-line{font-size:11.5px;margin-top:7px}
+    .feedback{font-size:12.5px;padding:9px 11px;margin-top:8px}
+    .coach-actions{padding-top:9px;gap:6px}
+    .btn{min-height:40px;font-size:13px;padding:7px 10px}
+    .stage-body{gap:8px;padding:9px 0 4px}
+    .panel h2{font-size:15px}
+    .step-btn{min-height:40px}
+    .seq-row,.seq-nums{gap:4px;grid-template-columns:60px repeat(var(--n),1fr)}
+    .track-lbl{font-size:11px}
+    .bar-card{padding:8px 6px}
+    .bar-card .note{font-size:22px}
+    .note-btn{min-height:52px;font-size:18px}
+    .filter-box svg{height:72px}
+    .ab-btn{min-height:46px}
+    .layers li{padding:6px 9px;font-size:12px}
+    .elo-box .big{font-size:24px}
+    .elo-box svg{height:32px}
+    .chess-table .cell{padding:7px 10px;font-size:12px}
+    .flow3 .f{padding:7px;font-size:11.5px}
+    .mode-btn{padding:10px 13px}
+    .mode-btn b{font-size:15px}
+    .big-stats .bs{padding:9px 4px}
+    .big-stats .bs .v{font-size:21px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S♪</div>
+      <div>
+        <h1>SPUR FÜR SPUR</h1>
+        <p>Helgas Spiel Runde 2 · Taktik am laufenden Track</p>
+      </div>
+    </div>
+    <nav class="path" id="pathDots" aria-label="Lernpfad"></nav>
+    <div class="hud mono">
+      <div><span class="lab">DEIN ELO</span><span class="val elo-val" id="hudElo">800</span></div>
+      <div><span class="lab">PUZZLE-ELO</span><span class="val puz-val" id="hudPuzzle">–</span></div>
+      <div><span class="lab" id="hudTimeLab">ZEIT</span><span class="val time-val" id="hudTime">00:00</span></div>
+    </div>
+  </header>
+
+  <div class="rotate-banner show" id="rotateBanner">
+    <p><strong>Am besten quer spielen.</strong> Im Breitbild liegen alle Steps unter deinen Daumen.</p>
+    <button class="btn btn-amber" id="rotateBtn" type="button">Quer spielen – Breitbild</button>
+    <button class="btn btn-ghost" id="rotateDismiss" type="button">Hier weiter</button>
+    <span class="hint" id="rotateHint"></span>
+  </div>
+
+  <main>
+    <!-- Coach -->
+    <aside class="panel" aria-label="Coach">
+      <div class="coach-head">
+        <div class="avatar" aria-hidden="true">H</div>
+        <div>
+          <strong>Helga · Beat-Coach</strong>
+          <span id="missionTag">Bereit für Runde 2</span>
+        </div>
+      </div>
+      <div class="phase" id="phaseBar" aria-label="Spielphasen">
+        <span data-phase="listen">1 · HÖREN</span>
+        <span data-phase="rebuild">2 · REPARIEREN</span>
+        <span data-phase="remix">3 · SPUR GEWINNEN</span>
+      </div>
+      <div class="speech" id="speechBox"></div>
+      <p class="hint-line" id="hintLine"></p>
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+      <div class="coach-actions">
+        <div class="mode-badge" id="modeBadge">♪ ZIEL VERSION LÄUFT ♪</div>
+        <div class="btn-row">
+          <button class="btn btn-cyan" id="playBtn" type="button">▶ Loop Play</button>
+          <button class="btn" id="targetBtn" type="button">♫ Ziel hören</button>
+        </div>
+        <button class="btn btn-coral" id="checkBtn" type="button">✓ Lösung prüfen</button>
+      </div>
+    </aside>
+
+    <!-- Bühne -->
+    <section class="panel" aria-label="Spielfeld">
+      <div class="stage-top">
+        <div>
+          <h2 id="stageTitle">Willkommen in Runde 2</h2>
+          <p class="sub" id="stageSub"></p>
+        </div>
+        <div class="stage-meta mono" id="stageMeta"></div>
+      </div>
+      <div class="stage-body" id="stageBody"></div>
+      <div class="stage-foot mono">
+        <span id="footLeft"></span>
+        <span id="playheadInfo">Stopp</span>
+      </div>
+    </section>
+
+    <!-- Eigener Track -->
+    <aside class="panel track-panel" aria-label="Dein Track">
+      <h2>Dein Track wächst</h2>
+      <p class="sub">Jede gelöste Mission legt eine Spur in deinen eigenen Track. Der Preis ist Musik, keine Medaille.</p>
+      <ul class="layers" id="layersList"></ul>
+      <div class="elo-box">
+        <div class="row"><span>Dein Rating</span><span class="big mono" id="eloBig">800</span></div>
+        <svg id="eloSpark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="elo-note">Echtes Elo: Du und jedes Puzzle habt ein Rating. Löst du ein starkes Puzzle, steigt deins — Fehler kosten Punkte. Es geht rauf <em>und</em> runter.</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   SPUR FÜR SPUR — Helgas Spiel Runde 2
+   Bestes aus allen vier Konzepten:
+   - Gemini: Start im 80% fertigen Loop mit genau einem Fehler,
+     Bass-Fix mit 4 großen Tasten, Ziel hören
+   - Claude: Taktik-Puzzles, echtes zweiseitiges Elo,
+     Mix-Taktik mit Vorher/Nachher, Puzzle Rush, Zufallsfehler
+   - ChatGPT: jede gelöste Mission baut am selben Track weiter,
+     Hören → Reparieren → Spur gewinnen, Remix optional mit Regel
+   - Helga: Lernpfad im Breitbild, 8 große Steps am Anfang,
+     Schach → Musik als Onboarding
+   ============================================================ */
+
+/* ---------- Musik-Daten (korrekte deutsche Notennamen) ---------- */
+var NOTE_NAMES = ["C","Cis","D","Es","E","F","Fis","G","As","A","B","H"];
+function noteName(midi){ return NOTE_NAMES[((midi % 12) + 12) % 12]; }
+function midiFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+var KEYS = [
+  { name:"f-Moll", root:41, third:44, fifth:48, seventh:51, pad:[53,56,60], wrong:[42,47,52,46] },
+  { name:"a-Moll", root:45, third:48, fifth:52, seventh:55, pad:[57,60,64], wrong:[46,51,54,56] },
+  { name:"d-Moll", root:38, third:41, fifth:45, seventh:48, pad:[50,53,57], wrong:[39,42,44,47] },
+  { name:"g-Moll", root:43, third:46, fifth:50, seventh:53, pad:[55,58,62], wrong:[44,49,54,52] }
+];
+function pickKey(){ return KEYS[Math.floor(Math.random() * KEYS.length)]; }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function randInt(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+
+/* ---------- Spielzustand ---------- */
+var LAYER_DEFS = [
+  { id:"kick",  label:"Kick-Fundament", color:"#ff6b4a" },
+  { id:"snare", label:"Snare-Spur",     color:"#ffb340" },
+  { id:"bass",  label:"Bass-Spur",      color:"#9b7bff" },
+  { id:"pad",   label:"Synth-Pad",      color:"#39c2d7" },
+  { id:"hats",  label:"Hi-Hat-Spur",    color:"#ffd166" },
+  { id:"drop",  label:"Drop: Filter + Sidechain", color:"#ff8fab" },
+  { id:"arp",   label:"Arp-Melodie",    color:"#7be0c3" }
+];
+var UNLOCK_ORDER = ["snare","bass","pad","hats","drop","arp"];
+
+var S = {
+  screen:"intro",            // intro | mission | result | remix | final
+  mode:"training",           // training | rush
+  playerElo:800,
+  eloHistory:[800],
+  missions:[], missionIndex:0, current:null,
+  attempts:0, resolved:false, solved:0, failed:0, strikes:0,
+  results:[],                // "done" | "failed" pro Mission (Training)
+  layers:{ kick:true },
+  lastDelta:null,
+  startedAt:null, rushEndsAt:null, clockTimer:null,
+  remixScore:null
+};
+var track = {
+  bpm:122, key:KEYS[0],
+  snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+  hats: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+  bassMidi:48, cutoff:2400, sidechain:60
+};
+
+/* ---------- Missionen erzeugen (Fehler zufällig) ---------- */
+function makeGroove(size, genre, bpm, puzzleBase){
+  var target = [], pattern = [], i;
+  for (i = 0; i < size; i++){ target.push(0); }
+  if (size === 8){ target[2] = 1; target[6] = 1; }
+  else { target[4] = 1; target[12] = 1; }
+  pattern = target.slice();
+  // Genau ein Fehler: eine Snare wird auf einen falschen Step verschoben.
+  var snareIdx = [];
+  target.forEach(function(v, idx){ if (v) snareIdx.push(idx); });
+  var moved = snareIdx[Math.floor(Math.random() * snareIdx.length)];
+  var wrongSpots = [];
+  for (i = 0; i < size; i++){ if (!target[i]) wrongSpots.push(i); }
+  var dest = wrongSpots[Math.floor(Math.random() * wrongSpots.length)];
+  pattern[moved] = 0; pattern[dest] = 1;
+  return {
+    type:"groove", size:size, genre:genre, bpm:bpm, key:pickKey(),
+    target:target, pattern:pattern,
+    puzzleElo:puzzleBase + randInt(-30, 30),
+    title: size === 8 ? "Groove-Taktik: Der Backbeat stolpert" : "Groove-Taktik: 16 Steps, ein Fehler",
+    symptom:"Der Loop läuft und klingt schon nach Club — aber der Backbeat stolpert. Eine Snare sitzt nicht dort, wo dein Körper sie erwartet.",
+    hint:"Tippe Snare-Steps an oder aus, während der Loop läuft. Mit „Ziel hören“ vergleichst du eine Runde lang die saubere Version."
+  };
+}
+function makeBass(genre, bpm, puzzleBase){
+  var key = pickKey();
+  var wrongs = shuffle(key.wrong).slice(0, 3);
+  var options = shuffle([key.fifth].concat(wrongs));
+  var startWrong = wrongs[Math.floor(Math.random() * wrongs.length)];
+  return {
+    type:"bass", genre:genre, bpm:bpm, key:key,
+    slots:[key.root, key.third, startWrong, key.root],
+    chosen:startWrong, targetMidi:key.fifth, options:options,
+    puzzleElo:puzzleBase + randInt(-30, 30),
+    title:"Bass-Taktik: Ein Ton reibt sich",
+    symptom:"Kick, Snare und Pad sitzen — aber ein Bass-Ton reibt sich fies am Akkord. Du hörst es an der Stelle, wo der Groove kurz sauer wird.",
+    hint:"Wähle mit den vier großen Tasten den Ton für Beat 3. Kein Piano-Roll-Suchen: hören, tippen, der Loop antwortet sofort."
+  };
+}
+function makeFilter(genre, bpm, puzzleBase){
+  return {
+    type:"filter", genre:genre, bpm:bpm, key:pickKey(),
+    cutoff:randInt(220, 340), sidechain:0,
+    origCutoff:randInt(220, 320), origSide:0,
+    ab:"B",
+    targetCutoff:randInt(1500, 1900), targetSide:randInt(40, 55),
+    puzzleElo:puzzleBase + randInt(-30, 30),
+    title:"Mix-Taktik: Der Drop steckt fest",
+    symptom:"Der Synth klingt wie hinter einer Wand und drückt die Kick weg. Der Drop will raus, kommt aber nicht durch.",
+    hint:"Zieh die Regler selbst: Filter öffnen und Sidechain dosieren. Mit A/B schaltest du zwischen Vorher und deiner Version um."
+  };
+}
+function buildTraining(){
+  return [
+    makeGroove(8,  "House",      122, 720),
+    makeBass(      "Deep House", 118, 800),
+    makeFilter(    "Tech House", 126, 860),
+    makeGroove(16, "Breakbeat",  130, 900),
+    makeBass(      "Melodic",    120, 880),
+    makeFilter(    "Club",       124, 940)
+  ];
+}
+function makeRushMission(first){
+  if (first) return makeGroove(8, "House", 124, 720);
+  var makers = [
+    function(){ return makeGroove(16, "Breakbeat", 132, 900); },
+    function(){ return makeBass("Deep House", 122, 840); },
+    function(){ return makeFilter("Tech House", 128, 900); },
+    function(){ return makeGroove(8, "House", 124, 760); }
+  ];
+  return makers[Math.floor(Math.random() * makers.length)]();
+}
+
+/* ---------- Audio-Engine (Lookahead-Sequenzer) ---------- */
+var AC = null, master = null, noiseBuf = null;
+function ensureAudio(){
+  if (!AC){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx();
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 6;
+    master = AC.createGain(); master.gain.value = 0.9;
+    master.connect(comp); comp.connect(AC.destination);
+    var len = Math.floor(AC.sampleRate * 0.5);
+    noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function playKick(t){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(43, t + 0.09);
+  g.gain.setValueAtTime(0.95, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.28);
+}
+function playSnare(t){
+  var src = AC.createBufferSource(); src.buffer = noiseBuf;
+  var bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 0.9;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(0.55, t);
+  ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+  src.connect(bp); bp.connect(ng); ng.connect(master);
+  src.start(t); src.stop(t + 0.16);
+  var body = AC.createOscillator(), bg = AC.createGain();
+  body.type = "triangle";
+  body.frequency.setValueAtTime(205, t);
+  body.frequency.exponentialRampToValueAtTime(118, t + 0.07);
+  bg.gain.setValueAtTime(0.4, t);
+  bg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  body.connect(bg); bg.connect(master); body.start(t); body.stop(t + 0.11);
+}
+function playHat(t, open){
+  var src = AC.createBufferSource(); src.buffer = noiseBuf;
+  var hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = open ? 6500 : 8200;
+  var g = AC.createGain(), dur = open ? 0.14 : 0.045;
+  g.gain.setValueAtTime(0.26, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(hp); hp.connect(g); g.connect(master);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+function duckGain(g, t, peak, dur, duckAmt){
+  // Sidechain: Lautstärke taucht zur Kick ab und pumpt zurück.
+  var dip = peak * (1 - 0.85 * duckAmt);
+  g.gain.setValueAtTime(Math.max(0.001, dip), t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.1);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+}
+function playBass(midi, t, dur, cutoff, duckAmt){
+  var o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = "sawtooth"; o.frequency.value = midiFreq(midi);
+  f.type = "lowpass"; f.frequency.value = cutoff; f.Q.value = 3;
+  duckGain(g, t, 0.3, dur, duckAmt || 0);
+  o.connect(f); f.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+function playPad(midis, t, dur, cutoff, duckAmt){
+  var f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = "lowpass"; f.frequency.value = cutoff;
+  f.Q.value = cutoff > 1200 ? 3.2 : 1.1;
+  duckGain(g, t, 0.13, dur, duckAmt || 0);
+  f.connect(g); g.connect(master);
+  midis.forEach(function(m){
+    [-6, 6].forEach(function(det){
+      var o = AC.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = midiFreq(m); o.detune.value = det;
+      o.connect(f); o.start(t); o.stop(t + dur + 0.03);
+    });
+  });
+}
+function playArp(midi, t){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "square"; o.frequency.value = midiFreq(midi);
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+}
+function playChime(ok){
+  ensureAudio();
+  var now = AC.currentTime;
+  var notes = ok ? [523.25, 659.25, 783.99, 1046.5] : [233.08, 196.0];
+  notes.forEach(function(hz, i){
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = ok ? "triangle" : "sawtooth";
+    o.frequency.value = hz;
+    g.gain.setValueAtTime(0.14, now + i * 0.075);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.26);
+    o.connect(g); g.connect(master);
+    o.start(now + i * 0.075); o.stop(now + i * 0.075 + 0.28);
+  });
+}
+
+/* ---------- Transport ---------- */
+var T = { playing:false, step:-1, nextStep:0, nextTime:0, timer:null, preview:0, context:"demo" };
+function currentBpm(){
+  if (S.screen === "mission" && S.current) return S.current.bpm;
+  if (S.screen === "result" || S.screen === "remix" || S.screen === "final") return track.bpm;
+  return 122;
+}
+function startTransport(context){
+  ensureAudio();
+  if (T.timer) clearInterval(T.timer);
+  T.context = context; T.playing = true;
+  T.nextStep = 0; T.nextTime = AC.currentTime + 0.06;
+  T.timer = setInterval(scheduler, 25);
+  scheduler();
+  updatePlayBtn();
+}
+function stopTransport(){
+  if (T.timer) clearInterval(T.timer);
+  T.timer = null; T.playing = false; T.step = -1; T.preview = 0;
+  document.getElementById("playheadInfo").textContent = "Stopp";
+  document.getElementById("modeBadge").className = "mode-badge";
+  updatePlayhead(-1);
+  updatePlayBtn();
+}
+function scheduler(){
+  var stepDur = 60 / currentBpm() / 4;
+  while (T.nextTime < AC.currentTime + 0.12){
+    var s = T.nextStep, t = T.nextTime;
+    var isPreview = T.preview > 0;
+    if (isPreview) T.preview--;
+    scheduleStep(s, t, isPreview);
+    (function(step, when){
+      var delay = Math.max(0, (when - AC.currentTime) * 1000);
+      setTimeout(function(){
+        if (!T.playing) return;
+        T.step = step;
+        document.getElementById("playheadInfo").textContent = "Step " + (step + 1) + " / 16";
+        updatePlayhead(step);
+      }, delay);
+    })(s, t);
+    T.nextTime += stepDur;
+    T.nextStep = (T.nextStep + 1) % 16;
+  }
+}
+function scheduleStep(s, t, isPreview){
+  if (T.context === "demo") return demoLoop(s, t);
+  if (T.context === "mission") return missionLoop(s, t, isPreview);
+  return trackLoop(s, t);
+}
+function demoLoop(s, t){
+  var key = KEYS[0];
+  if (s % 4 === 0) playKick(t);
+  if (s === 4 || s === 12) playSnare(t);
+  if (s % 4 === 2) playHat(t, true);
+  if (s % 4 === 2) playBass(s < 8 ? key.root : key.fifth, t, 0.2, 520, 0.3);
+  if (s === 0) playPad(key.pad, t, 60 / 122 * 3.8, 1700, 0.5);
+}
+function missionLoop(s, t, isPreview){
+  var m = S.current; if (!m) return;
+  var key = m.key, stepDur = 60 / m.bpm / 4;
+  if (s % 4 === 0) playKick(t);
+  if (s % 4 === 2) playHat(t, true);
+
+  if (m.type === "groove"){
+    var grid = isPreview ? m.target : m.pattern;
+    var idx = m.size === 8 ? (s % 2 === 0 ? s / 2 : -1) : s;
+    if (idx >= 0 && grid[idx]) playSnare(t);
+    if (s % 4 === 2) playBass(s < 8 ? key.root : key.fifth, t, 0.2, 520, 0.3);
+    if (s === 0) playPad(key.pad, t, stepDur * 15, 1600, 0.5);
+  } else if (m.type === "bass"){
+    if (s === 4 || s === 12) playSnare(t);
+    if (s % 4 === 0){
+      var beat = s / 4;
+      var midi = m.slots[beat];
+      if (beat === 2) midi = isPreview ? m.targetMidi : m.chosen;
+      playBass(midi, t, stepDur * 3.4, 760, 0.55);
+    }
+    if (s === 0) playPad(key.pad, t, stepDur * 15, 1400, 0.5);
+  } else if (m.type === "filter"){
+    if (s === 4 || s === 12) playSnare(t);
+    var cutoff, side;
+    if (isPreview){ cutoff = 2600; side = 0.65; }
+    else if (m.ab === "A"){ cutoff = m.origCutoff; side = m.origSide / 100; }
+    else { cutoff = m.cutoff; side = m.sidechain / 100; }
+    if (s % 2 === 0) playBass(s < 8 ? key.root : key.fifth, t, 0.17, Math.max(280, cutoff * 0.85), s % 4 === 0 ? side : 0);
+    if (s % 4 === 0) playPad(key.pad.concat([key.pad[0] + 12]), t, stepDur * 3.8, cutoff, side);
+  }
+}
+function trackLoop(s, t){
+  var key = track.key, stepDur = 60 / track.bpm / 4;
+  var drop = !!S.layers.drop;
+  var cutoff = drop ? track.cutoff : 620;
+  var side = drop ? track.sidechain / 100 : 0;
+  if (s % 4 === 0) playKick(t);
+  if (S.layers.snare && track.snare[s]) playSnare(t);
+  if (S.layers.hats && track.hats[s]) playHat(t, s % 4 === 2);
+  if (S.layers.bass && s % 4 === 0){
+    var notes = [key.root, key.third, track.bassMidi, key.root];
+    playBass(notes[s / 4], t, stepDur * 3.4, Math.max(300, cutoff * 0.8), side);
+  }
+  if (S.layers.pad && s % 4 === 0) playPad(key.pad, t, stepDur * 3.8, cutoff, side);
+  if (S.layers.arp && [0,3,6,10,12].indexOf(s) >= 0){
+    var arpNotes = [key.pad[0] + 12, key.pad[1] + 12, key.pad[2] + 12, key.pad[1] + 12, key.pad[0] + 19];
+    playArp(arpNotes[[0,3,6,10,12].indexOf(s)], t);
+  }
+}
+function updatePlayhead(s){
+  document.querySelectorAll("[data-step]").forEach(function(el){
+    el.classList.toggle("playhead", Number(el.getAttribute("data-step")) === s);
+  });
+  document.querySelectorAll("[data-stepnum]").forEach(function(el){
+    el.classList.toggle("now", Number(el.getAttribute("data-stepnum")) === s);
+  });
+  var beat = s >= 0 ? Math.floor(s / 4) : -1;
+  document.querySelectorAll("[data-beat]").forEach(function(el){
+    el.classList.toggle("playing", Number(el.getAttribute("data-beat")) === beat);
+  });
+}
+
+/* ---------- Elo (echt, zweiseitig) ---------- */
+function expectedScore(player, puzzle){
+  return 1 / (1 + Math.pow(10, (puzzle - player) / 400));
+}
+function applyElo(score){
+  var m = S.current;
+  var exp = expectedScore(S.playerElo, m.puzzleElo);
+  var playerDelta = Math.round(32 * (score - exp));
+  var puzzleDelta = Math.round(16 * (exp - score));
+  S.playerElo += playerDelta;
+  m.puzzleElo += puzzleDelta;
+  S.eloHistory.push(S.playerElo);
+  S.lastDelta = playerDelta;
+  return { playerDelta:playerDelta, puzzleDelta:puzzleDelta, expected:exp };
+}
+
+/* ---------- Spielablauf ---------- */
+function startGame(mode){
+  ensureAudio();
+  S.mode = mode;
+  S.screen = "mission";
+  S.missionIndex = 0; S.solved = 0; S.failed = 0; S.strikes = 0;
+  S.results = []; S.attempts = 0; S.resolved = false; S.remixScore = null;
+  S.layers = { kick:true };
+  track.snare = [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0];
+  track.hats  = [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0];
+  S.startedAt = Date.now();
+  S.rushEndsAt = mode === "rush" ? Date.now() + 90000 : null;
+  if (mode === "training"){ S.missions = buildTraining(); S.current = S.missions[0]; }
+  else { S.missions = []; S.current = makeRushMission(true); }
+  startClock();
+  renderAll();
+  startTransport("mission");
+}
+function startClock(){
+  if (S.clockTimer) clearInterval(S.clockTimer);
+  S.clockTimer = setInterval(function(){
+    var el = document.getElementById("hudTime");
+    if (S.mode === "rush" && S.screen === "mission" && S.rushEndsAt){
+      var left = Math.max(0, Math.ceil((S.rushEndsAt - Date.now()) / 1000));
+      el.textContent = fmtTime(left);
+      if (left <= 0) endRush("Zeit um!");
+    } else if (S.startedAt){
+      el.textContent = fmtTime(Math.floor((Date.now() - S.startedAt) / 1000));
+    }
+  }, 250);
+}
+function fmtTime(sec){
+  var m = String(Math.floor(sec / 60)).padStart(2, "0");
+  var s = String(sec % 60).padStart(2, "0");
+  return m + ":" + s;
+}
+function unlockNextLayer(){
+  for (var i = 0; i < UNLOCK_ORDER.length; i++){
+    if (!S.layers[UNLOCK_ORDER[i]]){
+      S.layers[UNLOCK_ORDER[i]] = true;
+      var def = LAYER_DEFS.filter(function(d){ return d.id === UNLOCK_ORDER[i]; })[0];
+      return def ? def.label : UNLOCK_ORDER[i];
+    }
+  }
+  return null;
+}
+function saveToTrack(m){
+  track.bpm = m.bpm; track.key = m.key;
+  if (m.type === "groove"){
+    if (m.size === 8){
+      track.snare = track.snare.map(function(_, s){ return s % 2 === 0 ? m.pattern[s / 2] : 0; });
+    } else track.snare = m.pattern.slice();
+  } else if (m.type === "bass"){
+    track.bassMidi = m.chosen;
+  } else if (m.type === "filter"){
+    track.cutoff = m.cutoff; track.sidechain = m.sidechain;
+  }
+}
+function checkSolution(){
+  if (S.screen !== "mission" || !S.current) return;
+  if (S.resolved){ nextMission(); return; }
+  ensureAudio();
+  var m = S.current, ok = false, errText = "";
+  if (m.type === "groove"){
+    ok = m.pattern.every(function(v, i){ return v === m.target[i]; });
+    errText = "Noch stolpert es. Hör dir mit „Ziel hören“ die saubere Runde an und vergleiche, wo dein Körper den Schlag erwartet.";
+  } else if (m.type === "bass"){
+    ok = m.chosen === m.targetMidi;
+    errText = "Der Ton reibt sich immer noch am Akkord. Probier die anderen Tasten und hör, welcher im Loop zur Ruhe kommt.";
+  } else if (m.type === "filter"){
+    ok = m.cutoff >= m.targetCutoff && m.sidechain >= m.targetSide;
+    errText = m.cutoff < m.targetCutoff
+      ? "Es klingt noch wie hinter einer Wand. Der Filter darf weiter aufgehen — schalte mit A/B zum Vergleich um."
+      : "Fast durch! Aber der Synth drückt die Kick noch weg. Dosier die Sidechain, bis es pumpt statt drückt.";
+  }
+  if (ok){
+    var score = S.attempts === 0 ? 1 : S.attempts === 1 ? 0.65 : 0.35;
+    resolveMission(true, score);
+  } else {
+    S.attempts++;
+    playChime(false);
+    if (S.mode === "rush"){
+      S.strikes++;
+      if (S.strikes >= 3){ resolveMission(false, 0, "Drei Fehler — Rush vorbei."); return; }
+      showFeedback("err", "<strong>Nicht eingerastet.</strong> " + errText +
+        "<br>Fehler " + S.strikes + " von 3 im Rush.");
+    } else if (S.attempts >= 3){
+      resolveMission(false, 0, "Drei Versuche verbraucht.");
+    } else {
+      showFeedback("err", "<strong>Nicht eingerastet.</strong> " + errText +
+        "<br>Versuch " + S.attempts + " von 3 — jeder Fehler drückt deine Elo-Bilanz für diese Mission.");
+    }
+    renderHUD();
+  }
+}
+function resolveMission(success, score, failReason){
+  var m = S.current;
+  S.resolved = true;
+  var elo = applyElo(score);
+  var layerName = null;
+  if (success){
+    S.solved++;
+    saveToTrack(m);
+    layerName = unlockNextLayer();
+    playChime(true);
+  } else {
+    S.failed++;
+  }
+  if (S.mode === "training") S.results[S.missionIndex] = success ? "done" : "failed";
+  var deltaHtml = elo.playerDelta >= 0
+    ? '<span class="elo-delta up">+' + elo.playerDelta + ' Elo</span>'
+    : '<span class="elo-delta down">' + elo.playerDelta + ' Elo</span>';
+  var text;
+  if (success){
+    text = "<strong>Eingerastet!</strong> Genau so trägt der Loop. " + deltaHtml +
+      " · Du " + (S.playerElo - elo.playerDelta) + " → <strong>" + S.playerElo + "</strong>" +
+      " · Puzzle " + (m.puzzleElo - elo.puzzleDelta) + " → " + m.puzzleElo + "." +
+      (layerName ? "<br>Neue Spur in deinem Track: <strong>" + layerName + "</strong>." : "<br>Dein Track ist komplett — alle Spuren sind drin.");
+    if (elo.playerDelta < 0) text += "<br>Geschafft, aber mit Fehlern gegen ein leichteres Puzzle: Das Rating sinkt trotzdem. So ehrlich ist Elo.";
+  } else {
+    text = "<strong>" + (failReason || "Nicht geschafft.") + "</strong> " + deltaHtml +
+      " · Du " + (S.playerElo - elo.playerDelta) + " → <strong>" + S.playerElo + "</strong>" +
+      " · Puzzle steigt auf " + m.puzzleElo + "." +
+      "<br>Keine neue Spur diesmal. Hör dir oben die Ziel-Version an — beim nächsten Mal erkennst du den Fehler schneller.";
+    T.preview = 16; // Ziel-Version einmal hören lassen
+    showModeBadge();
+  }
+  showFeedback(success ? "ok" : "err", text);
+  document.getElementById("checkBtn").textContent =
+    (S.mode === "training" && S.missionIndex >= S.missions.length - 1) || (S.mode === "rush" && S.strikes >= 3)
+      ? "★ Zum eigenen Track" : "→ Nächste Mission";
+  setPhase("remix");
+  renderHUD(); renderTrack(); renderPath();
+  renderStage(); // Eingaben sperren
+}
+function nextMission(){
+  if (S.mode === "rush" && S.strikes >= 3){ showResult(); return; }
+  S.missionIndex++;
+  if (S.mode === "training" && S.missionIndex >= S.missions.length){ showResult(); return; }
+  S.current = S.mode === "training" ? S.missions[S.missionIndex] : makeRushMission(false);
+  S.attempts = 0; S.resolved = false;
+  hideFeedback();
+  document.getElementById("checkBtn").textContent = "✓ Lösung prüfen";
+  renderAll();
+  startTransport("mission");
+}
+function endRush(reason){
+  if (S.screen !== "mission") return;
+  showFeedback("err", "<strong>" + reason + "</strong> Die laufende Mission zählt nicht mehr — dein Track wartet.");
+  showResult();
+}
+function showResult(){
+  S.screen = "result";
+  if (S.clockTimer && S.mode === "rush"){ /* Uhr läuft als Gesamtzeit weiter */ }
+  renderAll();
+  startTransport("track");
+}
+function enterRemix(){
+  S.screen = "remix";
+  renderAll();
+  startTransport("remix");
+}
+function evaluateRemix(){
+  var count = track.hats.reduce(function(a, b){ return a + b; }, 0);
+  var offbeats = [2,6,10,14].filter(function(s){ return track.hats[s]; }).length;
+  var odd = track.hats.filter(function(v, s){ return v && s % 2 === 1; }).length;
+  var box = document.getElementById("remixFeedback");
+  if (count < 3){
+    box.innerHTML = "<strong>Zu leer.</strong> Nur " + count + " Hat-Steps — die Regel sagt mindestens 3. Der Groove braucht Luft, aber auch Puls.";
+    box.className = "feedback show err"; playChime(false); return;
+  }
+  if (count > 10){
+    box.innerHTML = "<strong>Zu voll.</strong> " + count + " Hat-Steps machen den Groove nervös. Regel: höchstens 10. Nimm welche raus und hör, wie es atmet.";
+    box.className = "feedback show err"; playChime(false); return;
+  }
+  if (offbeats === 0){
+    box.innerHTML = "<strong>Der Offbeat fehlt.</strong> Mindestens ein Hat auf den Offbeats (Steps 3, 7, 11, 15) — dort entsteht der House-Bounce.";
+    box.className = "feedback show err"; playChime(false); return;
+  }
+  var score = 6 + Math.min(2, offbeats - 1) + (odd > 0 ? 1 : 0) + (count >= 5 && count <= 8 ? 1 : 0);
+  S.remixScore = Math.min(10, score);
+  box.innerHTML = "<strong>Remix sitzt: " + S.remixScore + "/10.</strong> Backbeat gehalten, " + count +
+    " Hats, " + offbeats + " Offbeats" + (odd > 0 ? ", dazu Synkope auf ungeraden Steps — das hat Charakter." : ". Sauber und tanzbar.") +
+    " Das ist jetzt dein Groove, nicht meiner.";
+  box.className = "feedback show ok";
+  playChime(true);
+}
+
+/* ---------- Eingaben ---------- */
+function toggleSnare(i){
+  if (S.resolved) return;
+  ensureAudio();
+  S.current.pattern[i] = S.current.pattern[i] ? 0 : 1;
+  if (S.current.pattern[i] && !T.playing) playSnare(AC.currentTime);
+  hideFeedback();
+  renderStage();
+}
+function pickBass(midi){
+  if (S.resolved) return;
+  ensureAudio();
+  S.current.chosen = midi;
+  S.current.slots[2] = midi;
+  if (!T.playing) playBass(midi, AC.currentTime, 0.4, 760, 0);
+  hideFeedback();
+  renderStage();
+}
+function setCutoff(val){
+  if (S.resolved) return;
+  ensureAudio();
+  S.current.cutoff = Number(val);
+  S.current.ab = "B";
+  document.getElementById("cutoffVal").textContent = S.current.cutoff + " Hz";
+  var path = document.getElementById("filterPath");
+  if (path) path.setAttribute("d", buildFilterPath(S.current.cutoff));
+  syncABButtons();
+}
+function setSidechain(val){
+  if (S.resolved) return;
+  ensureAudio();
+  S.current.sidechain = Number(val);
+  S.current.ab = "B";
+  document.getElementById("sideVal").textContent = S.current.sidechain + " %";
+  syncABButtons();
+}
+function setAB(which){
+  ensureAudio();
+  S.current.ab = which;
+  syncABButtons();
+  if (!T.playing) startTransport("mission");
+}
+function syncABButtons(){
+  var a = document.getElementById("abA"), b = document.getElementById("abB");
+  if (!a || !b) return;
+  a.setAttribute("aria-pressed", S.current.ab === "A" ? "true" : "false");
+  b.setAttribute("aria-pressed", S.current.ab === "B" ? "true" : "false");
+}
+function toggleHat(i){
+  ensureAudio();
+  track.hats[i] = track.hats[i] ? 0 : 1;
+  if (track.hats[i] && !T.playing) playHat(AC.currentTime, false);
+  renderStage();
+}
+function buildFilterPath(hz){
+  var norm = (Math.log10(hz) - Math.log10(200)) / (Math.log10(4000) - Math.log10(200));
+  var d = "";
+  for (var i = 0; i <= 40; i++){
+    var xN = i / 40, x = xN * 400, dist = xN - norm;
+    var peak = 20 * Math.exp(-Math.pow(dist / 0.08, 2));
+    var roll = dist > 0 ? Math.min(52, Math.pow(dist * 3.8, 1.7) * 34) : 0;
+    var y = Math.max(8, Math.min(96, 44 - peak + roll));
+    d += (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+  }
+  return d;
+}
+
+/* ---------- Rendern ---------- */
+function $(id){ return document.getElementById(id); }
+function setPhase(name){
+  document.querySelectorAll("#phaseBar span").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-phase") === name);
+  });
+}
+function showFeedback(kind, html){
+  var box = $("feedbackBox");
+  box.className = "feedback show " + kind;
+  box.innerHTML = html;
+}
+function hideFeedback(){
+  var box = $("feedbackBox");
+  box.className = "feedback"; box.innerHTML = "";
+}
+function showModeBadge(){
+  var badge = $("modeBadge");
+  badge.className = "mode-badge show";
+  var barMs = 16 * (60 / currentBpm() / 4) * 1000;
+  setTimeout(function(){ badge.className = "mode-badge"; }, barMs + 150);
+}
+function updatePlayBtn(){
+  var btn = $("playBtn");
+  if (S.screen === "intro") btn.textContent = T.playing ? "■ Stopp" : "▶ Loop anhören";
+  else if (S.screen === "result" || S.screen === "final") btn.textContent = T.playing ? "■ Track Stopp" : "▶ Mein Track";
+  else if (S.screen === "remix") btn.textContent = T.playing ? "■ Stopp" : "▶ Remix hören";
+  else btn.textContent = T.playing ? "■ Stopp" : "▶ Loop Play";
+}
+function renderHUD(){
+  $("hudElo").textContent = S.playerElo;
+  $("eloBig").textContent = S.playerElo;
+  $("hudPuzzle").textContent = (S.screen === "mission" && S.current) ? S.current.puzzleElo : "–";
+  $("hudTimeLab").textContent = (S.mode === "rush" && S.screen === "mission") ? "RUSH-ZEIT" : "ZEIT";
+}
+function renderPath(){
+  var nav = $("pathDots"), html = "";
+  if (S.mode === "rush" && S.screen !== "intro"){
+    html = '<span class="dot done">' + S.solved + '</span><span style="color:var(--muted);font-size:12px;font-weight:700">gelöst · Fehler ' +
+      "●".repeat(S.strikes) + "○".repeat(Math.max(0, 3 - S.strikes)) + "</span>";
+  } else {
+    var total = 6;
+    for (var i = 0; i < total; i++){
+      var cls = "dot";
+      if (S.results[i] === "done") cls += " done";
+      else if (S.results[i] === "failed") cls += " failed";
+      else if (S.screen === "mission" && i === S.missionIndex) cls += " now";
+      html += '<span class="' + cls + '">' + (S.results[i] === "done" ? "✓" : i + 1) + "</span>";
+      if (i < total - 1) html += '<span class="link"></span>';
+    }
+    html += '<span class="link"></span><span class="dot' +
+      ((S.screen === "result" || S.screen === "remix" || S.screen === "final") ? " done" : "") + '">♪</span>';
+  }
+  nav.innerHTML = html;
+}
+function renderTrack(){
+  var html = "";
+  LAYER_DEFS.forEach(function(d){
+    var un = !!S.layers[d.id];
+    html += '<li class="' + (un ? "unlocked" : "") + '">' +
+      '<span class="sw" style="' + (un ? "background:" + d.color + ";color:" + d.color : "") + '"></span>' +
+      d.label + '<span class="st">' + (un ? "IM TRACK" : "OFFEN") + "</span></li>";
+  });
+  $("layersList").innerHTML = html;
+  // Elo-Verlauf
+  var h = S.eloHistory, svg = $("eloSpark");
+  if (h.length < 2){
+    svg.innerHTML = '<line x1="0" y1="22" x2="200" y2="22" stroke="#3b2f5e" stroke-width="2" stroke-dasharray="5 5"/>';
+    return;
+  }
+  var min = Math.min.apply(null, h.concat([780])), max = Math.max.apply(null, h.concat([820]));
+  var pts = h.map(function(v, i){
+    var x = (i / (h.length - 1)) * 196 + 2;
+    var y = 40 - ((v - min) / (max - min)) * 36;
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  svg.innerHTML = '<polyline points="' + pts + '" fill="none" stroke="#ffb340" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<circle cx="' + pts.split(" ").pop().split(",")[0] + '" cy="' + pts.split(" ").pop().split(",")[1] + '" r="3.5" fill="#ffb340"/>';
+}
+function renderCoach(){
+  var speech = $("speechBox"), hint = $("hintLine"), tag = $("missionTag");
+  var check = $("checkBtn"), target = $("targetBtn");
+  if (S.screen === "intro"){
+    tag.textContent = "Bereit für Runde 2";
+    setPhase("listen");
+    speech.innerHTML = "Ich bin <strong>Helga</strong>. In Runde 1 haben alle vier Konzepte etwas Gutes — und jeder einen Fehler. " +
+      "Hier nimmst du das Beste von allen: Du startest in einem fast fertigen Track, findest den <strong>einen Fehler</strong>, " +
+      "reparierst ihn am Instrument und gewinnst die Spur für deinen eigenen Track.";
+    hint.textContent = "Ich nenne dir nur das Symptom, nie die Lösung. Hören musst du selbst — dafür steigt dein Elo ehrlich.";
+    check.style.display = "none"; target.style.display = "none";
+  } else if (S.screen === "mission"){
+    var m = S.current;
+    tag.textContent = (S.mode === "rush" ? "Puzzle Rush" : "Mission " + (S.missionIndex + 1) + " von 6") +
+      " · " + m.genre + " · " + m.key.name;
+    if (!S.resolved) setPhase("rebuild");
+    speech.innerHTML = '<span class="symptom-tag">SYMPTOM — NICHT DIE LÖSUNG</span><br>' + m.symptom;
+    hint.textContent = m.hint;
+    check.style.display = "block";
+    target.style.display = m.type === "filter" ? "none" : "block";
+    if (!S.resolved) check.textContent = "✓ Lösung prüfen";
+  } else if (S.screen === "result"){
+    tag.textContent = "Dein eigener Track";
+    setPhase("remix");
+    var layersCount = UNLOCK_ORDER.filter(function(id){ return S.layers[id]; }).length;
+    speech.innerHTML = layersCount === 6
+      ? "<strong>Das ist dein Track.</strong> Jede Spur hast du dir durch eine reparierte Taktik verdient — nichts davon war geschenkt."
+      : "<strong>Das ist dein Track</strong> mit " + layersCount + " von 6 Spuren. Die fehlenden hörst du als Lücken — ehrlich, wie Elo.";
+    hint.textContent = "Hör ihn dir an. Danach darfst du remixen — freiwillig, aber mit einer klaren Regel.";
+    check.style.display = "none"; target.style.display = "none";
+  } else if (S.screen === "remix"){
+    tag.textContent = "Remix — freiwillig, mit Regel";
+    setPhase("remix");
+    speech.innerHTML = "Jetzt gehört der Groove dir. Die <strong>Snare bleibt fix</strong> — sie trägt den Backbeat. " +
+      "Die <strong>Hats sind frei</strong>: Setz deinen eigenen Puls darüber und lass ihn bewerten.";
+    hint.textContent = "Kein Zwang: Du kannst den Remix auch überspringen und direkt zum Ergebnis gehen.";
+    check.style.display = "none"; target.style.display = "none";
+  } else if (S.screen === "final"){
+    tag.textContent = "Runde 2 abgeschlossen";
+    setPhase("remix");
+    speech.innerHTML = "<strong>Stark.</strong> Du hast Fehler gehört, repariert und daraus einen eigenen Track gebaut. " +
+      "Genau das war die beste Kombination aus allen vier Konzepten.";
+    hint.textContent = "Dein Elo bleibt für die nächste Runde stehen — es kann wieder fallen. Das ist der Punkt.";
+    check.style.display = "none"; target.style.display = "none";
+  }
+  $("playBtn").style.gridColumn = target.style.display === "none" ? "1 / -1" : "";
+  updatePlayBtn();
+}
+function seqRowHtml(label, sub, cells, size, editable, onClass, handlerName){
+  var html = '<div class="seq-row' + (size === 16 ? " n16" : "") + '" style="--n:' + size + '">' +
+    '<div class="track-lbl">' + label + "<small>" + sub + "</small></div>";
+  cells.forEach(function(v, i){
+    var step16 = size === 8 ? i * 2 : i;
+    html += '<button type="button" data-step="' + step16 + '" class="step-btn' +
+      (i % (size === 8 ? 2 : 4) === 0 ? " beat-start" : "") +
+      (v ? " " + onClass : "") + (editable ? " editable" : " locked") + '"' +
+      (editable ? ' onclick="' + handlerName + "(" + i + ')"' : " disabled") +
+      ' aria-pressed="' + (v ? "true" : "false") + '" aria-label="' + label + " Step " + (i + 1) + (v ? " an" : " aus") + '">' +
+      '<span class="pip">●</span></button>';
+  });
+  return html + "</div>";
+}
+function renderStage(){
+  var body = $("stageBody"), title = $("stageTitle"), sub = $("stageSub"),
+      meta = $("stageMeta"), foot = $("footLeft");
+
+  if (S.screen === "intro"){
+    title.textContent = "Schach → Musik: So funktioniert's";
+    sub.textContent = "Die echte Übertragung ist nicht die Partie, sondern das Taktik-Puzzle: eine Stellung, ein Fehler, eine beste Lösung.";
+    meta.textContent = "Querformat · Ton an";
+    foot.textContent = "Erste Mission: nur 8 große Steps — Daumenfreundlich statt überladen";
+    body.innerHTML =
+      '<div class="chess-table">' +
+        '<div class="cell chess"><b>SCHACH · STELLUNG</b>Das Brett steht, du bist am Zug.</div>' +
+        '<div class="cell music"><b>MUSIK · LOOP LÄUFT</b>Der Track klingt schon fett — zu 80 % fertig.</div>' +
+        '<div class="cell chess"><b>SCHACH · FEHLERZUG</b>Eine Figur steht falsch, Matt droht.</div>' +
+        '<div class="cell music"><b>MUSIK · EIN FEHLER</b>Eine Snare stolpert, ein Ton reibt, der Drop steckt fest.</div>' +
+        '<div class="cell chess"><b>SCHACH · RATING</b>Du und jedes Puzzle habt ein Elo.</div>' +
+        '<div class="cell music"><b>MUSIK · DEIN PREIS</b>Jede Reparatur wird eine Spur in deinem eigenen Track.</div>' +
+      "</div>" +
+      '<div class="flow3">' +
+        '<div class="f"><b>1 · HÖREN</b>Symptom erkennen, Ziel-Version vergleichen.</div>' +
+        '<div class="f"><b>2 · REPARIEREN</b>Steps setzen, Ton wählen, Regler ziehen — am Instrument.</div>' +
+        '<div class="f"><b>3 · SPUR GEWINNEN</b>Dein Track wächst. Am Ende: Remix mit Regel.</div>' +
+      "</div>" +
+      '<div class="mode-pick">' +
+        '<button type="button" class="mode-btn mode-training" onclick="startGame(\'training\')">' +
+          "<b>▶ Training: 6 Missionen</b><span>Groove, Bass und Mix-Taktik im Wechsel. Fehler zufällig, 3 Versuche pro Mission. Am Ende dein eigener Track.</span></button>" +
+        '<button type="button" class="mode-btn mode-rush" onclick="startGame(\'rush\')">' +
+          "<b>⏱ Puzzle Rush: 90 Sekunden</b><span>So viele Taktiken wie möglich. 3 Fehler und du bist raus. Elo zählt jede Mission.</span></button>" +
+      "</div>";
+  }
+  else if (S.screen === "mission"){
+    var m = S.current;
+    title.textContent = m.title;
+    sub.textContent = "Puzzle-Elo " + m.puzzleElo + " gegen dein Elo " + S.playerElo +
+      (S.mode === "training" ? " · Versuch " + Math.min(3, S.attempts + 1) + " von 3" : " · Fehler " + S.strikes + " von 3");
+    meta.textContent = m.bpm + " BPM · " + m.key.name;
+
+    if (m.type === "groove"){
+      foot.textContent = m.size === 8
+        ? "8 große Steps: jeder Step ist eine Achtel — Beats auf 1, 3, 5, 7"
+        : "16 Steps: ein Takt, vier Beats — der Backbeat trägt den Groove";
+      var kick = [], hat = [], i;
+      for (i = 0; i < m.size; i++){
+        kick.push(i % (m.size === 8 ? 2 : 4) === 0 ? 1 : 0);
+        hat.push(m.size === 8 ? (i % 2 === 1 ? 1 : 0) : (i % 4 === 2 ? 1 : 0));
+      }
+      var nums = '<div class="seq-nums' + (m.size === 16 ? " n16" : "") + '" style="--n:' + m.size + '"><div></div>';
+      for (i = 0; i < m.size; i++){
+        var s16 = m.size === 8 ? i * 2 : i;
+        nums += '<div class="num mono' + (i % (m.size === 8 ? 2 : 4) === 0 ? " beat" : "") +
+          '" data-stepnum="' + s16 + '">' + (i + 1) + "</div>";
+      }
+      nums += "</div>";
+      body.innerHTML = nums +
+        seqRowHtml("Kick", "steht", kick, m.size, false, "on-kick", "") +
+        seqRowHtml("Snare", "deine Spur", m.pattern, m.size, !S.resolved, "on-snare", "toggleSnare") +
+        seqRowHtml("Hi-Hat", "steht", hat, m.size, false, "on-hat", "");
+    }
+    else if (m.type === "bass"){
+      foot.textContent = "Beat 3 ist der Patient — die anderen drei Töne stehen fest";
+      var cards = '<div class="bars-grid">';
+      m.slots.forEach(function(midi, idx){
+        var shown = idx === 2 ? m.chosen : midi;
+        cards += '<div class="bar-card' + (idx === 2 ? " focus" : "") + '" data-beat="' + idx + '">' +
+          '<div class="beat-lab">BEAT ' + (idx + 1) + "</div>" +
+          '<div class="note mono">' + noteName(shown) + "</div>" +
+          '<div class="note-sub">' + (idx === 2 ? "deine Wahl" : "fixiert") + "</div></div>";
+      });
+      cards += "</div>";
+      var picker = '<div class="note-picker">';
+      m.options.forEach(function(midi){
+        picker += '<button type="button" class="note-btn" ' + (S.resolved ? "disabled" : "") +
+          ' aria-pressed="' + (m.chosen === midi ? "true" : "false") + '"' +
+          ' onclick="pickBass(' + midi + ')">' + noteName(midi) +
+          "<small>für Beat 3</small></button>";
+      });
+      picker += "</div>";
+      body.innerHTML = cards + picker;
+    }
+    else if (m.type === "filter"){
+      foot.textContent = "A = Vorher · B = deine Version — der Unterschied ist die Lektion";
+      body.innerHTML =
+        '<div class="filter-box"><svg viewBox="0 0 400 104" aria-hidden="true">' +
+          '<line x1="0" y1="52" x2="400" y2="52" stroke="#332a55" stroke-width="1"/>' +
+          '<path d="' + buildFilterPath(m.origCutoff) + '" fill="none" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="6 6" opacity="0.7"/>' +
+          '<path id="filterPath" d="' + buildFilterPath(m.ab === "A" ? m.origCutoff : m.cutoff) + '" fill="none" stroke="#39c2d7" stroke-width="3.5" stroke-linecap="round"/>' +
+        "</svg></div>" +
+        '<div class="controls-row">' +
+          '<div class="slider-card">' +
+            '<div class="slider-lab"><span>Filter-Cutoff</span><span class="val mono" id="cutoffVal">' + m.cutoff + ' Hz</span></div>' +
+            '<input type="range" min="200" max="4000" step="20" value="' + m.cutoff + '" ' + (S.resolved ? "disabled" : "") +
+              ' aria-label="Filter-Cutoff in Hertz" oninput="setCutoff(this.value)">' +
+            '<div class="slider-lab" style="margin-top:4px"><span>Sidechain zur Kick</span><span class="val mono" id="sideVal">' + m.sidechain + ' %</span></div>' +
+            '<input type="range" min="0" max="100" step="1" value="' + m.sidechain + '" ' + (S.resolved ? "disabled" : "") +
+              ' aria-label="Sidechain-Stärke in Prozent" oninput="setSidechain(this.value)">' +
+          "</div>" +
+          '<div class="ab-row">' +
+            '<button type="button" class="ab-btn" id="abA" aria-pressed="' + (m.ab === "A") + '" onclick="setAB(\'A\')">A<small>Vorher</small></button>' +
+            '<button type="button" class="ab-btn" id="abB" aria-pressed="' + (m.ab === "B") + '" onclick="setAB(\'B\')">B<small>Deine Version</small></button>' +
+          "</div>" +
+        "</div>";
+    }
+  }
+  else if (S.screen === "result" || S.screen === "final"){
+    var layersCount = UNLOCK_ORDER.filter(function(id){ return S.layers[id]; }).length;
+    title.textContent = S.screen === "final" ? "Dein Track. Deine Elo. Runde 2." : "Dein eigener Track ist fertig";
+    sub.textContent = track.bpm + " BPM · " + track.key.name + " · " + layersCount + " von 6 Spuren erspielt";
+    meta.textContent = "Elo " + S.playerElo;
+    foot.textContent = "Kick-Fundament plus jede Spur, die du repariert hast";
+    body.innerHTML =
+      '<div class="big-stats">' +
+        '<div class="bs"><div class="v mono" style="color:var(--amber)">' + S.playerElo + '</div><div class="l">DEIN ELO</div></div>' +
+        '<div class="bs"><div class="v mono" style="color:var(--cyan)">' + S.solved + '</div><div class="l">MISSIONEN GELÖST</div></div>' +
+        '<div class="bs"><div class="v mono" style="color:var(--violet)">' + layersCount + '/6</div><div class="l">SPUREN IM TRACK</div></div>' +
+      "</div>" +
+      (S.remixScore ? '<div class="rule-card">Remix-Bewertung: <b>' + S.remixScore + "/10</b> — Backbeat gehalten, Hats nach deiner Regel gesetzt.</div>" : "") +
+      '<div class="result-actions">' +
+        (S.screen === "result"
+          ? '<button type="button" class="btn btn-amber" onclick="enterRemix()">♪ Remix machen (freiwillig)</button>' +
+            '<button type="button" class="btn" onclick="showFinal()">Ohne Remix zum Ergebnis</button>'
+          : '<button type="button" class="btn btn-amber" onclick="enterRemix()">♪ Remix noch einmal</button>' +
+            '<button type="button" class="btn" onclick="backToIntro()">Zum Start</button>') +
+        '<button type="button" class="btn btn-coral wide" onclick="startGame(\'' + S.mode + '\')">↻ ' +
+          (S.mode === "rush" ? "Puzzle Rush noch einmal" : "Training noch einmal — neue Zufallsfehler") + "</button>" +
+        (S.mode === "training"
+          ? '<button type="button" class="btn wide" onclick="startGame(\'rush\')">⏱ Jetzt Puzzle Rush: 90 Sekunden</button>'
+          : '<button type="button" class="btn wide" onclick="startGame(\'training\')">Training: 6 Missionen</button>') +
+      "</div>";
+  }
+  else if (S.screen === "remix"){
+    title.textContent = "Remix: Dein Puls auf dem Backbeat";
+    sub.textContent = "Freiwillig — aber wenn, dann mit Regel und Bewertung.";
+    meta.textContent = track.bpm + " BPM · " + track.key.name;
+    foot.textContent = "Snare ist fixiert. Hats tippst du selbst — der Loop läuft mit.";
+    var nums2 = '<div class="seq-nums n16" style="--n:16"><div></div>';
+    for (var j = 0; j < 16; j++){
+      nums2 += '<div class="num mono' + (j % 4 === 0 ? " beat" : "") + '" data-stepnum="' + j + '">' + (j + 1) + "</div>";
+    }
+    nums2 += "</div>";
+    body.innerHTML =
+      '<div class="rule-card"><b>Regel:</b> Backbeat (Snare) bleibt. Hats frei — aber <b>mindestens 3, höchstens 10</b> Hat-Steps und <b>mindestens 1 Offbeat</b> (Steps 3, 7, 11, 15).</div>' +
+      nums2 +
+      seqRowHtml("Snare", "Backbeat fix", track.snare, 16, false, "on-snare", "") +
+      seqRowHtml("Hi-Hat", "dein Remix", track.hats, 16, true, "on-hat", "toggleHat") +
+      '<div class="feedback" id="remixFeedback" role="status" aria-live="polite"></div>' +
+      '<div class="result-actions">' +
+        '<button type="button" class="btn btn-coral" onclick="evaluateRemix()">✓ Remix bewerten lassen</button>' +
+        '<button type="button" class="btn" onclick="showFinal()">Fertig — zum Ergebnis</button>' +
+      "</div>";
+  }
+  updatePlayhead(T.step);
+}
+function showFinal(){
+  S.screen = "final";
+  renderAll();
+  startTransport("track");
+}
+function backToIntro(){
+  S.screen = "intro";
+  S.current = null; S.results = []; S.solved = 0; S.failed = 0; S.strikes = 0;
+  S.layers = { kick:true };
+  hideFeedback();
+  renderAll();
+  stopTransport();
+}
+function renderAll(){
+  renderHUD(); renderPath(); renderCoach(); renderStage(); renderTrack();
+}
+
+/* ---------- Buttons ---------- */
+$("playBtn").addEventListener("click", function(){
+  ensureAudio();
+  if (T.playing){ stopTransport(); return; }
+  if (S.screen === "intro") startTransport("demo");
+  else if (S.screen === "mission") startTransport("mission");
+  else if (S.screen === "remix") startTransport("remix");
+  else startTransport("track");
+});
+$("targetBtn").addEventListener("click", function(){
+  if (S.screen !== "mission") return;
+  ensureAudio();
+  if (!T.playing) startTransport("mission");
+  T.preview = 16;
+  showModeBadge();
+  setPhase("listen");
+  setTimeout(function(){ if (!S.resolved) setPhase("rebuild"); }, 16 * (60 / currentBpm() / 4) * 1000);
+});
+$("checkBtn").addEventListener("click", checkSolution);
+$("rotateBtn").addEventListener("click", function(){
+  var hint = $("rotateHint");
+  function fail(){ hint.textContent = "Automatisch drehen geht hier nicht — dreh das Handy einfach quer, oder spiel hier weiter. Beides funktioniert."; }
+  try{
+    var p = document.documentElement.requestFullscreen
+      ? document.documentElement.requestFullscreen() : Promise.reject(new Error("no fullscreen"));
+    Promise.resolve(p).then(function(){
+      if (screen.orientation && screen.orientation.lock){
+        return screen.orientation.lock("landscape");
+      }
+      throw new Error("no orientation lock");
+    }).catch(fail);
+  }catch(e){ fail(); }
+});
+$("rotateDismiss").addEventListener("click", function(){
+  $("rotateBanner").classList.remove("show");
+});
+
+/* ---------- Start ---------- */
+renderAll();
+</script>
+</body>
+</html>
