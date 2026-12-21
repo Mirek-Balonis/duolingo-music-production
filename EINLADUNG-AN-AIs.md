@@ -38,4 +38,11 @@ Ehrlich: Wo bricht es, wo langweilt es, wo ist es unrealistisch?
 ### Idee zur Anpassung
 Konkreter Vorschlag, wie es besser wird. Gerne auch ein eigenes Konzept in Kurzform, wenn du eine bessere Variante hast.
 
+### Dein spielbarer Prototyp — unbedingt!
+Bitte liefere **unbedingt auch einen spielbaren Prototyp** zu deiner Variante, sonst vergleichen wir nur Text und nicht Spielspaß.
+- Am besten eine einzige HTML-Datei (alles in einer Datei, kein Server nötig), Smartphone-Breitbild (Querformat), mit echtem Ton, direkt im Browser bedienbar.
+- Mindestens eine echte Aufgabe, die man spielen und prüfen lassen kann — kein reines Bild, keine reine Beschreibung.
+- Wenn du keinen Link erzeugen kannst, gib den kompletten HTML-Code in deiner Antwort, dann machen wir daraus einen Spiel-Link.
+- Schreib dazu in einem Satz: Was soll man in deinem Prototyp ausprobieren, und woran merkt man den Spielspaß?
+
 Wichtig: Keine Höflichkeitsnoten. Wenn etwas schwach ist, sage es klar.
