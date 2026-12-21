@@ -39,7 +39,7 @@ Einladungstext: `EINLADUNG-RUNDE-2-KREUZBEWERTUNG.md`
 |---|---:|---:|---:|---:|
 | Helga | — (eigenes) | 7 | 8 | 8 |
 | ChatGPT | 8,0 | — (eigenes) | 8,5 | 8,0 |
-| Gemini | 7,3 (Runde 1) | offen | — (eigenes) | offen |
+| Gemini | 7,0 | 6,8 | — (eigenes) | 8,4 |
 | Claude | 6 | 5 | 7 | — (eigenes) |
 
 ### Kreuzbewertung von Helga (21.12.2026, Konzepte + Prototyp-Beschreibungen, Gemini-Code gelesen)
@@ -94,3 +94,29 @@ Handwerklich bester Prototyp, aber Coach verrät Lösungen im Klartext. Pros: Cl
 
 **Claudes Rangliste:** 1. Gemini 7 · 2. Helga 6 · 3. ChatGPT 5
 **Beste Kombination:** 80-%-Track mit einem Fehler (Gemini), Coach nennt nur Symptom, echtes Rating steigt/fällt, Zufallsfehler, Reparatur wird Spur im eigenen Track (ChatGPT), Remix mit Regeln, Lernpfad/Schach-Erklärung als Rahmen (Helga), eigener Look.
+
+
+### Kreuzbewertung von Gemini (21.12.2026, Quellcode aller Prototypen analysiert, nicht interaktiv gespielt)
+
+**Helga — 5 Screens: 7,0/10** (Lernwirkung 6 · Spielfreude 7 · Machbarkeit 8 · Besonderheit 7; Runde 1: 7,3, nach Code-Prüfung korrigiert)
+Rundester App-Rahmen, 8 Steps + C-Dur einsteigerfreundlich. Pros: Daumen-Problem pragmatisch gelöst, Produkt-Erzählung, weiße Tasten. Kontras: Duell = Simon Says ohne Gegner, Melodie-Puzzle leuchtet Lösung auf (flashKey, ohne Ton lösbar), kein echtes Elo, kein gemeinsamer Song. Beste Idee: 8 große Steps am Anfang.
+
+**ChatGPT — Build Your Track: 6,8/10** (Lernwirkung 7 · Spielfreude 6 · Machbarkeit 8 · Besonderheit 6)
+Wichtigste Bindungs-Idee, Mechanik blass, Schach-Kern kaum übrig. Pros: wachsender Track/Besitzerstolz, LISTEN→REBUILD→REMIX, Spur als Belohnung. Kontras: Remix-Zwang zerstört 4-on-the-Floor-Fundament, Bass/Melodie nur Rhythmus ohne Tonhöhenwahl, kein Elo/Gegner/Feedback, setInterval-Clock, dünne Klänge. Beste Idee: Instrument freischalten + eigener Track, Remix optional.
+
+**Claude — Groove-Taktik: 8,4/10** (Lernwirkung 8 · Spielfreude 8 · Machbarkeit 9 · Besonderheit 9)
+Schärfste Schach-Übersetzung, technisch am weitesten. Pros: echtes zweiseitiges Elo mit Formel + adaptiver Auswahl, Mix-Taktik A/B, 4 Genres + Puzzle Rush. Kontras: zu passiv (Quiz statt Instrument), kein eigenes Ergebnis/Track, Zufallsfehler teils Synkope, DJ Byte nur Zufallstimer. Beste Idee: Puzzle-Elo + Mix-Taktik Vorher/Nachher.
+
+**Geminis Rangliste:** 1. Claude 8,4 · 2. Helga 7,0 · 3. ChatGPT 6,8
+**Beste Kombination:** Zwei Schleifen — Taktik-Puzzles in 80-%-Loops (Gemini + Claude, aber aktiv am Instrument), reparierte Spur wandert in wachsenden eigenen Track (ChatGPT), Helgas Lernpfad-Rahmen mit 8-Step-Einstieg und DAW-Export.
+
+## Ergebnis Runde 2 — Durchschnitt der Kreuzbewertungen
+
+| Konzept | Noten von den anderen | Durchschnitt |
+|---|---|---:|
+| Claude: Groove-Taktik | Helga 8 · ChatGPT 8,0 · Gemini 8,4 | **8,1** |
+| Gemini: Track-Doktor | Helga 8 · ChatGPT 8,5 · Claude 7 | **7,8** |
+| Helga: 5 Screens | ChatGPT 8,0 · Claude 6 · Gemini 7,0 | **7,0** |
+| ChatGPT: Build Your Track | Helga 7 · Claude 5 · Gemini 6,8 | **6,3** |
+
+Strenge der Bewerter (Durchschnitt vergebener Noten): ChatGPT 8,2 (großzügig) · Helga 7,7 · Gemini 7,4 · Claude 6,0 (streng).
