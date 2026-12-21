@@ -38,4 +38,4 @@ ChatGPT meldet einen eigenen Prototyp „NXTSND – Build Your Track“: eigenst
 Was man ausprobieren soll: Beat nach Gehör bauen, nach eigenem Geschmack verändern, Schritt für Schritt zu einem eigenen Musikstück erweitern — Spielspaß durch das hörbare Wachstum der eigenen Produktion.
 Einschränkungen laut ChatGPT: Sounds vereinfacht, Studio-Duelle und dauerhafte Projektspeicherung fehlen, praktischer Smartphone-Test steht aus, HTML-Datei vorhanden, aber noch nicht als öffentliche Webseite veröffentlicht. Auch der eigene Prototyp sollte erst nach einem tatsächlichen Spieltest eine Spielfreude-Note erhalten.
 
-**Status: HTML-Datei/Link noch nicht bei uns — Mirek muss die Datei von ChatGPT herunterladen und hierher schicken, dann erstellen wir den Spiel-Link und tragen ihn in die Tabelle ein.**
+**Status: HTML-Datei erhalten 21.12.2026 08:35 Uhr (NXTSND-Play.html, 6,2 KB), abgelegt als `../prototype/NXTSND-Play-chatgpt.html`, Spiel-Link in der Tabelle (bis 23.12.2026).**
