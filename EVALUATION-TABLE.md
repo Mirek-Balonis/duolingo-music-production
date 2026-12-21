@@ -120,3 +120,16 @@ Schärfste Schach-Übersetzung, technisch am weitesten. Pros: echtes zweiseitige
 | ChatGPT: Build Your Track | Helga 7 · Claude 5 · Gemini 6,8 | **6,3** |
 
 Strenge der Bewerter (Durchschnitt vergebener Noten): ChatGPT 8,2 (großzügig) · Helga 7,7 · Gemini 7,4 · Claude 6,0 (streng).
+
+## Spiel Runde 2 — Jeder baut ein zweites Spiel aus dem Besten der Tabelle
+
+Jede AI liest die komplette Tabelle, nimmt die besten Komponenten aller vier Konzepte
+und baut daraus ein zweites Spiel. Fehler aus Runde 1 dürfen nicht wiederholt werden.
+Einladungstext: `EINLADUNG-SPIEL-RUNDE-2.md`
+
+| Autor | Spiel Runde 2 | Beste Komponenten genommen | ▶ Prototyp Runde 2 |
+|---|---|---|---|
+| Helga | offen | offen | offen |
+| ChatGPT | offen | offen | offen |
+| Gemini | offen | offen | offen |
+| Claude | offen | offen | offen |
