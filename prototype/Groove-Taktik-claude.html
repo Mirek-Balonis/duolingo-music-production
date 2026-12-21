@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groove-Taktik Prototyp</title>
+<meta name="claude:search" content="Spielbarer Prototyp für Musikproduktions-Puzzles im Stil von Schach-Taktikaufgaben, im Smartphone-Querformat. Man hört einen Loop mit einem Fehler, findet den falschen Step im Sequenzer oder wählt den einen richtigen Mix-Eingriff, hört sofort Vorher und Nachher und gewinnt oder verliert Rating-Punkte. Dazu ein Puzzle Rush über drei Minuten gegen einen Bot. Dunkler Studio-Look mit farbigen Knöpfen, alle Sounds werden live im Browser erzeugt.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12141C;--panel:#1C1F2B;--line:#2A2E3D;--ink:#F4F5F8;--mut:#A0A6B8;--soft:#C7CBD8;--lime:#9BE15D;--cyan:#4CC9F0;--orange:#FFB347;--pink:#FF6FB1;--violet:#A78BFA;--red:#FF8A9B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0A0B10;color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:844px;height:390px;background:var(--bg);position:relative;overflow:hidden;border-radius:28px;box-shadow:0 0 0 10px #1a1c24,0 30px 80px rgba(0,0,0,.6)}
+#stage.full{border-radius:0;box-shadow:none}
+.scr{position:absolute;inset:0;padding:12px 40px 0;display:flex;flex-direction:column;gap:10px}
+.btn{font-weight:900;border:0;border-radius:14px;height:46px;padding:0 28px;background:var(--lime);color:#12141C;box-shadow:0 4px 0 #5E9A2B;font-size:16px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5E9A2B}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);box-shadow:0 4px 0 var(--line);font-size:14px}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #C45567}
+.btn.cyan{background:var(--cyan);box-shadow:0 4px 0 #2C8DB0}
+.top{display:flex;align-items:center;gap:12px;height:34px;flex:none}
+.x{width:44px;height:36px;background:none;border:0;color:var(--mut);display:grid;place-items:center;padding:0}
+.chip{background:var(--panel);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tag{font-size:11px;font-weight:900;letter-spacing:1px}
+.q{font-size:19px;font-weight:900;line-height:1.2}
+.foot{position:absolute;left:0;right:0;bottom:0;height:74px;border-top:2px solid var(--line);padding:0 40px;display:flex;align-items:center;gap:14px;background:var(--bg)}
+.foot.ok{background:#1F3A1A;border-color:#1F3A1A}.foot.bad{background:#3E1A24;border-color:#3E1A24}
+.foot h3{margin:0;font-size:17px;font-weight:900}.foot p{margin:0;font-size:13px;font-weight:700}
+.foot.ok h3{color:var(--lime)}.foot.ok p{color:#D5F2BC}.foot.bad h3{color:var(--red)}.foot.bad p{color:#F6CDD5}
+.cell{width:38px;height:38px;border-radius:9px;border:0;padding:0}
+.cell.now{outline:2px solid #F4F5F8;outline-offset:1px}
+.cell.wrong{outline:3px solid var(--red);outline-offset:2px}
+.cell.fixd{outline:3px dashed var(--lime);outline-offset:2px}
+.opt{border-radius:16px;border:2px solid var(--line);background:var(--panel);box-shadow:0 4px 0 var(--line);padding:10px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:60px;justify-content:center}
+.opt b{font-size:16px;font-weight:900}.opt span{font-size:12px;color:var(--mut);font-weight:700}
+.opt.good{border-color:var(--lime);background:#1C2A1F;box-shadow:0 4px 0 #5E9A2B}
+.opt.bad{border-color:var(--red);background:#2E1A20;box-shadow:0 4px 0 #C45567}
+.delta{position:absolute;right:40px;top:52px;font-size:28px;font-weight:900;animation:up 1.2s ease-out forwards;pointer-events:none}
+@keyframes up{from{transform:translateY(14px);opacity:0}20%{opacity:1}to{transform:translateY(-10px);opacity:0}}
+#rot{position:fixed;inset:0;background:#12141C;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;z-index:20}
+#rot.on{display:flex}
+#rot h2{margin:0;font-size:24px;font-weight:900}#rot p{margin:0;color:var(--soft);max-width:300px}
+</style>
+<div id="wrap"><div id="stage" aria-live="polite"></div></div>
+<div id="rot">
+  <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#9BE15D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a8 8 0 0 1 4-5M21 15a8 8 0 0 1-4 5"/></svg>
+  <h2>Bitte quer halten</h2>
+  <p>Groove-Taktik ist fürs Querformat gebaut. Kopfhörer machen den Unterschied hörbar.</p>
+  <button class="btn" id="rotok">Trotzdem ansehen</button>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const I = {
+  x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  play: c => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>`,
+  stop: c => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+  check: c => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`,
+  cross: c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  phones: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>'
+};
+const bot = s => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" role="img" aria-label="Bot DJ Byte"><rect x="4" y="8" width="36" height="30" rx="9" fill="#A78BFA"/><rect x="10" y="16" width="24" height="10" rx="5" fill="#12141C"/><circle cx="16" cy="21" r="3" fill="#9BE15D"/><circle cx="28" cy="21" r="3" fill="#9BE15D"/><path d="M15 32h14" stroke="#12141C" stroke-width="3" stroke-linecap="round"/></svg>`;
+const COL = { Kick: ['#9BE15D', '#5E9A2B'], Snare: ['#4CC9F0', '#2C8DB0'], Clap: ['#FF6FB1', '#B8487F'], 'Hi-Hat': ['#FFB347', '#B87A22'] };
+
+/* ---------- Audio ---------- */
+let ac = null, master, nbuf, irLong, irShort;
+function A() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -10; comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = .75; master.connect(comp);
+    nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    irLong = ir(3.2, 2); irShort = ir(.5, 3);
+  }
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  return ac;
+}
+function ir(sec, p) { const n = Math.round(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** p; } return b; }
+function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+function nz(t, dur, type, freq, q, peak, dest) {
+  const s = ac.createBufferSource(); s.buffer = nbuf;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+  const g = ac.createGain(); env(g, t, .002, peak, dur); s.connect(f).connect(g).connect(dest); s.start(t); s.stop(t + dur + .05);
+}
+const DR = {
+  Kick(t, d) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); env(g, t, .003, 1, .32); o.connect(g).connect(d); o.start(t); o.stop(t + .4); },
+  Snare(t, d) { nz(t, .17, 'highpass', 1200, 0, .45, d); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 190; env(g, t, .002, .35, .08); o.connect(g).connect(d); o.start(t); o.stop(t + .15); },
+  Clap(t, d) { [0, .012, .024].forEach((k, i) => nz(t + k, i < 2 ? .02 : .15, 'bandpass', 1400, 1.2, .5, d)); },
+  'Hi-Hat'(t, d, v = 1) { nz(t, .04, 'highpass', 7500, 0, .22 * v, d); }
+};
+const hit = (n, t, d, v) => DR[n](t, d || master, v);
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function pluck(t, m, cut, d, len = .16, gain = .3) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = ac.createGain(); env(g, t, .005, gain, len); o.connect(f).connect(g).connect(d); o.start(t); o.stop(t + len + .05); }
+function sustain(t, m, dur, d, cut, gain, type = 'sawtooth') {
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = mtof(m);
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .02); g.gain.setValueAtTime(gain, t + dur - .06); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(f).connect(g).connect(d); o.start(t); o.stop(t + dur + .02);
+}
+function blip(ok) { A(); const t = ac.currentTime + .01; if (ok) { pluck(t, 76, 5000, master, .08, .18); pluck(t + .08, 83, 5000, master, .16, .18); } else pluck(t, 47, 900, master, .25, .25); }
+const SEQ = {
+  id: null, timers: [],
+  stop() { clearInterval(this.id); this.id = null; this.timers.forEach(clearTimeout); this.timers = []; },
+  run(len, dur, fn, ui) {
+    A(); this.stop(); let step = 0, next = ac.currentTime + .08;
+    const go = () => { while (next < ac.currentTime + .12) { if (step >= len) step = 0; fn(step, next, dur); const s = step; if (ui) this.timers.push(setTimeout(() => ui(s), Math.max(0, (next - ac.currentTime) * 1000))); if (this.timers.length > 300) this.timers.splice(0, 150); next += dur; step++; } };
+    go(); this.id = setInterval(go, 25);
+  }
+};
+
+/* ---------- Puzzles ---------- */
+// Schritt-Puzzles: ein Step im Pattern sitzt falsch. Finde ihn.
+const GENRES = [
+  { g: 'House', bpm: 124, rows: { Kick: [0, 4, 8, 12], Clap: [4, 12], 'Hi-Hat': [2, 6, 10, 14] }, bass: [0, 0, 36, 0, 0, 0, 36, 0, 0, 0, 36, 0, 0, 0, 36, 0],
+    err: [['Kick', 800, 'Im House sitzt der Kick stur auf jeder Viertel: 1, 5, 9, 13. Ein verrutschter Kick bringt den ganzen Floor ins Stolpern.'], ['Clap', 880, 'Die Clap gehört auf die 2 und 4 (Step 5 und 13), den Backbeat.'], ['Hi-Hat', 950, 'Offbeat-Hats liegen genau zwischen den Kicks: 3, 7, 11, 15.']] },
+  { g: 'Hip-Hop', bpm: 90, rows: { Kick: [0, 7, 10], Snare: [4, 12], 'Hi-Hat': [0, 2, 4, 6, 8, 10, 12, 14] }, bass: [36, 0, 0, 0, 0, 0, 0, 36, 0, 0, 39, 0, 0, 0, 0, 0],
+    err: [['Snare', 1000, 'Im Boom-Bap ist die Snare der Anker auf 2 und 4 (Step 5 und 13). Der Kick darf tanzen, die Snare nicht.'], ['Hi-Hat', 1080, 'Die Hats laufen als gleichmäßige Achtel: jeder ungerade Step.']] },
+  { g: 'Trap', bpm: 140, rows: { Kick: [0, 6, 10], Snare: [8], 'Hi-Hat': [0, 2, 4, 6, 8, 10, 12, 14] }, bass: [33, 0, 0, 0, 0, 0, 33, 0, 0, 0, 31, 0, 0, 0, 0, 0],
+    err: [['Snare', 1120, 'Trap ist Halftime: Die Snare sitzt nur einmal pro Takt auf der 3 (Step 9).']] },
+  { g: 'Drum & Bass', bpm: 172, rows: { Kick: [0, 10], Snare: [4, 12], 'Hi-Hat': [0, 2, 4, 6, 8, 10, 12, 14] }, bass: [29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0, 32, 0, 0, 0],
+    err: [['Snare', 1180, 'Der Two-Step lebt von der Snare auf 2 und 4. Der Kick auf 1 und 11 ist richtig, auch wenn er schief wirkt.'], ['Hi-Hat', 1260, 'Bei 172 BPM hört man es kaum, aber die Hats müssen gleichmäßige Achtel sein.']] }
+];
+function makeStep(G, e) {
+  const [row, rating, why] = e;
+  const good = JSON.parse(JSON.stringify(G.rows)), bad = JSON.parse(JSON.stringify(G.rows));
+  const list = bad[row]; let idx, to, tries = 0;
+  do { idx = Math.floor(Math.random() * list.length); to = list[idx] + (Math.random() < .5 ? 1 : -1); tries++; } while ((to < 0 || to > 15 || list.includes(to)) && tries < 50);
+  const from = list[idx]; list[idx] = to;
+  return { kind: 'step', id: G.g + row, rating, bpm: G.bpm, genre: G.g, good, bad, row, from, to, bass: G.bass, why,
+    tag: `FEHLER-STEP · ${G.g.toUpperCase()}`, q: 'Ein Step sitzt falsch. Hör hin und tipp ihn an.' };
+}
+// Mix-Puzzles: Symptom hören, den einen richtigen Eingriff wählen.
+const MIX = [
+  { id: 'sidechain', rating: 980, bpm: 124, tag: 'MIX-TAKTIK · HOUSE', q: 'Der Kick geht im Bass unter, nichts pumpt. Was ist der eine Eingriff?',
+    opts: [['Sidechain: Bass duckt bei jedem Kick', 'Kompressor am Bass, gesteuert vom Kick', 1], ['Mehr Hall auf den Bass', 'macht den Bass breiter', 0, 'Hall macht den Bass noch breiter und matschiger. Der Kick hätte noch weniger Platz.'], ['Kick tiefer stimmen', 'Pitch –3 Halbtöne', 0, 'Dann landet der Kick noch tiefer im selben Bereich wie der Bass.'], ['Hi-Hats lauter', '+4 dB', 0, 'Die Hats spielen oben, das Problem liegt ganz unten.']],
+    why: 'Sidechain: Der Bass macht für jeden Kick kurz Platz. Daher kommt das typische Pumpen.' },
+  { id: 'mud', rating: 1120, bpm: 118, tag: 'MIX-TAKTIK · DEEP HOUSE', q: 'Der Mix klingt unten rum matschig. Welcher Eingriff räumt auf?',
+    opts: [['Low-Cut am Pad (unter 350 Hz)', 'Hochpass-Filter auf die Flächen', 1], ['Pad lauter', '+3 dB', 0, 'Lauter macht den Matsch nur lauter.'], ['Mehr Bass-Resonanz', 'Filter-Q hoch', 0, 'Das betont den Bass, aber das Pad stapelt sich weiter darunter.'], ['Tempo auf 128', '+10 BPM', 0, 'Tempo ändert nichts daran, welche Frequenzen sich überlagern.']],
+    why: 'Pad und Bass teilen sich die Tiefen. Ein Low-Cut am Pad gibt Kick und Bass den Raum zurück.' },
+  { id: 'swing', rating: 1240, bpm: 100, tag: 'MIX-TAKTIK · GROOVE', q: 'Der Groove klingt steif und maschinell. Was bringt ihn zum Rollen?',
+    opts: [['Swing auf die 16tel', 'jeder zweite 16tel leicht später', 1], ['Mehr Kicks', 'Kick auf jede Achtel', 0, 'Mehr Kicks machen es noch starrer, nicht lockerer.'], ['Hall auf die Hats', 'Room 40 %', 0, 'Hall verwischt die Hats, aber das Timing bleibt starr.'], ['Low-Cut am Bass', 'unter 120 Hz weg', 0, 'Das nimmt dem Groove das Fundament.']],
+    why: 'Swing verschiebt jeden zweiten 16tel ein wenig nach hinten. Das hört sich menschlicher und tanzbarer an.' },
+  { id: 'verb', rating: 900, bpm: 124, tag: 'MIX-TAKTIK · TECHNO', q: 'Die Snare verwischt alles, der Beat verliert seinen Punch. Was tun?',
+    opts: [['Hall kürzer und leiser', 'Decay 3 s → 0,5 s', 1], ['Snare lauter', '+4 dB', 0, 'Dann wird auch die Hallfahne lauter. Der Matsch bleibt.'], ['Sidechain auf die Hats', 'Hats ducken beim Kick', 0, 'Das betrifft die Hats, nicht die verwaschene Snare.'], ['Kick höher stimmen', 'Pitch +2', 0, 'Das Problem ist die lange Hallfahne, nicht der Kick.']],
+    why: 'Eine lange Hallfahne füllt jede Lücke. Mit kurzem Hall bleibt Raum und der Punch kommt zurück.' }
+];
+function mixBuild(p, c) {
+  const st16 = 60 / p.bpm / 4;
+  const drums = (s, t, d = master) => { if (s % 4 === 0) hit('Kick', t, d); if (s === 4 || s === 12) hit('Clap', t, d); if (s % 4 === 2) hit('Hi-Hat', t, d); };
+  if (p.id === 'sidechain') {
+    c.bass = ac.createGain(); c.bass.connect(master);
+    c.apply = f => { c.bass.gain.cancelScheduledValues(0); c.bass.gain.setValueAtTime(1, ac.currentTime); };
+    return (s0, t) => { const s = s0 % 16; drums(s, t); if (s % 8 === 0) sustain(t, [33, 33, 36, 31][(s0 >> 3) % 4], st16 * 8, c.bass, 420, .55);
+      if (s % 4 === 0 && p.fixed) { c.bass.gain.setValueAtTime(.06, t); c.bass.gain.linearRampToValueAtTime(1, t + st16 * 3.2); } };
+  }
+  if (p.id === 'mud') {
+    c.hp = ac.createBiquadFilter(); c.hp.type = 'highpass'; c.hp.frequency.value = 20; c.hp.connect(master);
+    c.apply = f => c.hp.frequency.setTargetAtTime(f ? 380 : 20, ac.currentTime, .02);
+    const ch = [[36, 43, 48, 51, 55], [34, 41, 46, 50, 53]];
+    return (s0, t) => { const s = s0 % 16; drums(s, t); if (s0 % 16 === 0) ch[(s0 >> 4) % 2].forEach(m => sustain(t, m, st16 * 16, c.hp, 2400, .07)); if (s % 4 === 2) pluck(t, s0 < 16 ? 36 : 34, 500, master, .14, .32); };
+  }
+  if (p.id === 'swing') {
+    const bl = [36, 0, 36, 48, 0, 36, 0, 39, 36, 0, 43, 0, 36, 48, 0, 41];
+    c.apply = () => {};
+    return (s0, t) => { const s = s0 % 16, off = s % 2 && p.fixed ? st16 * .42 : 0;
+      if (s === 0 || s === 10) hit('Kick', t); if (s === 4 || s === 12) hit('Snare', t);
+      hit('Hi-Hat', t + off, master, s % 2 ? .6 : 1); if (bl[s]) pluck(t + off, bl[s], 900, master, .12, .26); };
+  }
+  if (p.id === 'verb') {
+    c.dry = ac.createGain(); c.dry.connect(master);
+    const mk = (b, g) => { const cv = ac.createConvolver(); cv.buffer = b; const gg = ac.createGain(); gg.gain.value = g; c.dry.connect(cv); cv.connect(gg).connect(master); return gg; };
+    c.long = mk(irLong, p.fixed ? 0 : 1.1); c.short = mk(irShort, p.fixed ? .35 : 0);
+    c.apply = f => { c.long.gain.setTargetAtTime(f ? 0 : 1.1, ac.currentTime, .05); c.short.gain.setTargetAtTime(f ? .35 : 0, ac.currentTime, .05); };
+    return (s0, t) => { const s = s0 % 16; if (s % 4 === 0) hit('Kick', t); if (s % 4 === 2) hit('Hi-Hat', t); if (s === 4 || s === 12) hit('Snare', t, c.dry); if (s === 14) hit('Snare', t, c.dry); if (s % 8 === 3) pluck(t, 36, 600, master, .12, .26); };
+  }
+}
+
+/* ---------- Zustand ---------- */
+const S = { screen: 'home', rating: 1000, hist: [1000], best: 0, solved: 0, streak: 0 };
+let P = null;      // aktuelles Puzzle + Lauf
+let R = null;      // Rush
+let lastId = null;
+function pool() { return [...GENRES.flatMap(G => G.err.map(e => ({ G, e, rating: e[1], id: G.g + e[0] }))), ...MIX.map(m => ({ m, rating: m.rating, id: m.id }))]; }
+function pick(target) {
+  const ps = pool().filter(x => x.id !== lastId).map(x => ({ x, d: Math.abs(x.rating - target) + Math.random() * 160 })).sort((a, b) => a.d - b.d);
+  const x = ps[0].x; lastId = x.id;
+  if (x.G) return makeStep(x.G, x.e);
+  const p = { ...x.m, kind: 'mix', fixed: false };
+  p.order = [0, 1, 2, 3].sort(() => Math.random() - .5);
+  return p;
+}
+function newPuzzle() {
+  const target = R ? 820 + R.score * 70 : S.rating + (Math.random() * 200 - 60);
+  P = { p: pick(target), answered: null, view: 'bad' };
+  render(); startLoop();
+}
+function startLoop() {
+  const p = P.p; A(); const c = {}; P.c = c;
+  if (p.kind === 'step') {
+    SEQ.run(32, 60 / p.bpm / 4, (s0, t) => { const s = s0 % 16; const pat = P.view === 'good' ? p.good : p.bad; Object.keys(pat).forEach(n => { if (pat[n].includes(s)) hit(n, t); }); if (p.bass[s]) pluck(t, p.bass[s], 700, master, .15, .3); },
+      s => { stage.querySelectorAll('.cell.now').forEach(x => x.classList.remove('now')); stage.querySelectorAll(`.cell[data-s="${s % 16}"]`).forEach(x => x.classList.add('now')); });
+  } else {
+    p.fixed = P.view === 'good'; const fn = mixBuild(p, c); c.apply(p.fixed);
+    SEQ.run(32, 60 / p.bpm / 4, fn, null);
+  }
+  P.playing = true; setPlay();
+}
+function setView(v) {
+  P.view = v; const p = P.p;
+  if (p.kind === 'mix') { p.fixed = v === 'good'; P.c.apply && P.c.apply(p.fixed); }
+  if (p.kind === 'step') { const g = p.good, b = p.bad, pat = v === 'good' ? g : b; stage.querySelectorAll('.cell').forEach(el => { const n = el.dataset.r, s = +el.dataset.s; el.setAttribute('style', cellStyle(n, s, pat[n].includes(s))); }); }
+  stage.querySelectorAll('[data-act="view"]').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', on); b.style.background = on ? 'var(--ink)' : 'transparent'; b.style.color = on ? '#12141C' : 'var(--ink)'; });
+}
+function setPlay() { const b = $('#playbtn'); if (b) { b.innerHTML = P.playing ? I.stop('#12141C') : I.play('#12141C'); b.setAttribute('aria-label', P.playing ? 'Loop stoppen' : 'Loop abspielen'); } }
+
+function elo(win) {
+  const E = 1 / (1 + 10 ** ((P.p.rating - S.rating) / 400));
+  const d = Math.round(28 * ((win ? 1 : 0) - E)) || (win ? 1 : -1);
+  S.rating += d; S.hist.push(S.rating); if (S.hist.length > 30) S.hist.shift();
+  return d;
+}
+function answer(ok, chosen) {
+  if (P.answered) return;
+  P.answered = { ok, chosen }; blip(ok);
+  if (ok) { S.solved++; S.streak++; } else S.streak = 0;
+  if (R) { if (ok) R.score++; else R.strikes++; }
+  else P.answered.d = elo(ok);
+  P.view = 'good';
+  render();
+  const p = P.p;
+  if (p.kind === 'mix') { p.fixed = true; P.c.apply && P.c.apply(true); }
+  if (R) {
+    const tm = setTimeout(() => { if (!R) return; if (R.strikes >= 3) endRush(); else newPuzzle(); }, ok ? 1500 : 2600);
+    R.timers.push(tm);
+  }
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  const v = { home: vHome, puzzle: vPuzzle, result: vResult }[S.screen]();
+  stage.innerHTML = v + '<div id="toast" role="status" style="position:absolute;left:50%;top:48px;transform:translateX(-50%)"></div>';
+  if (S.screen === 'puzzle') setPlay();
+}
+function spark() {
+  const h = S.hist, mn = Math.min(...h) - 10, mx = Math.max(...h) + 10;
+  const pts = h.map((v, i) => `${(h.length < 2 ? 0 : i / (h.length - 1) * 300).toFixed(1)},${(60 - (v - mn) / (mx - mn) * 56).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 300 62" style="width:100%;height:62px" role="img" aria-label="Rating-Verlauf"><polyline points="${pts}" fill="none" stroke="#4CC9F0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function vHome() {
+  return `<div class="scr" style="flex-direction:row;gap:20px;padding:22px 40px">
+    <div style="width:300px;display:flex;flex-direction:column;gap:12px">
+      <div><div class="tag" style="color:var(--lime)">PROTOTYP · TAKTIK FÜR PRODUCER</div><h1 style="margin:2px 0 0;font-size:32px;font-weight:900;line-height:1.05">Groove-Taktik</h1>
+      <p style="margin:6px 0 0;color:var(--soft);font-size:14px">Jeder Loop hat einen Fehler. Finde ihn, hör den Unterschied und steig im Rating.</p></div>
+      <div style="background:var(--panel);border-radius:18px;padding:12px 16px;flex:1;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="tag" style="color:var(--mut)">DEIN PRODUCER-RATING</span><span style="font-size:12px;color:var(--mut);font-weight:800">${S.solved} gelöst</span></div>
+        <div style="font-size:40px;font-weight:900;line-height:1.1;color:var(--cyan)">${S.rating}</div>
+        <div style="flex:1;display:flex;align-items:flex-end">${spark()}</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <button data-act="train" style="flex:1;border:0;border-radius:20px;background:var(--lime);color:#12141C;box-shadow:0 6px 0 #5E9A2B;text-align:left;padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:4px">
+        <span class="tag">ENDLOS · MIT RATING</span><span style="font-size:26px;font-weight:900;line-height:1.1">Taktik-Puzzle</span><span style="font-size:14px;font-weight:700">Ein Loop, ein Fehler, eine Lösung. Das Puzzle passt sich deinem Rating an.</span></button>
+      <button data-act="rush" style="flex:1;border:0;border-radius:20px;background:var(--violet);color:#12141C;box-shadow:0 6px 0 #6D55C4;text-align:left;padding:18px 22px;display:flex;align-items:center;gap:16px">
+        <span style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="tag">3 MINUTEN · 3 FEHLER = AUS</span><span style="font-size:26px;font-weight:900;line-height:1.1">Puzzle Rush gegen DJ Byte</span><span style="font-size:14px;font-weight:700">Gleiche Zeit, wer mehr löst, gewinnt.${S.best ? ' Dein Rekord: ' + S.best : ''}</span></span>${bot(56)}</button>
+      <div style="display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px;font-weight:800">${I.phones} Mit Kopfhörern hört man die Unterschiede viel besser.</div>
+    </div></div>`;
+}
+function cellStyle(n, i, on) { return `background:${on ? COL[n][0] : (i % 4 === 0 ? '#262A38' : '#1C1F2B')};box-shadow:0 3px 0 ${on ? COL[n][1] : '#0B0C12'};${i % 4 === 0 && i ? 'margin-left:6px' : ''}`; }
+function topBar() {
+  const p = P.p;
+  const left = R
+    ? `<div class="chip" style="color:var(--ink)" aria-label="Restzeit">${I.clock}<span id="rtime">${fmt(R.left)}</span></div>
+       <div class="chip" aria-label="${R.strikes} von 3 Fehlern">${[0, 1, 2].map(i => `<span style="width:12px;height:12px;border-radius:50%;background:${i < R.strikes ? 'var(--red)' : 'var(--line)'}"></span>`).join('')}</div>
+       <div style="flex:1"></div>
+       <div class="chip" style="color:var(--lime)">Du <span style="font-size:17px">${R.score}</span></div>
+       <div class="chip" style="color:var(--violet)">DJ Byte <span id="rbot" style="font-size:17px">${R.bot}</span></div>`
+    : `<div class="chip" style="color:var(--cyan)" aria-label="Dein Rating">Dein Rating ${S.rating}</div><div style="flex:1"></div>${S.streak > 1 ? `<div class="chip" style="color:var(--orange)">${S.streak} in Folge</div>` : ''}`;
+  return `<div class="top"><button class="x" data-act="home" aria-label="Zurück zum Start">${I.x}</button>${left}
+    <div class="chip" style="color:var(--mut)">Puzzle ${p.rating}</div></div>`;
+}
+function vPuzzle() {
+  const p = P.p, a = P.answered;
+  const head = `<div style="display:flex;align-items:center;gap:12px">
+    <button class="btn cyan" id="playbtn" data-act="play" style="width:56px;padding:0;display:grid;place-items:center;flex:none"></button>
+    <div style="flex:1"><div class="tag" style="color:${p.kind === 'step' ? 'var(--orange)' : 'var(--pink)'}">${p.tag} · ${p.bpm} BPM</div><div class="q">${p.q}</div></div>
+    ${a ? `<div role="group" aria-label="Vorher oder nachher hören" style="display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:none"><button data-act="view" data-v="bad" style="border:0;height:40px;padding:0 12px;font-weight:900;font-size:13px">Vorher</button><button data-act="view" data-v="good" style="border:0;height:40px;padding:0 12px;font-weight:900;font-size:13px">Nachher</button></div>` : ''}
+  </div>`;
+  let body = '';
+  if (p.kind === 'step') {
+    const pat = P.view === 'good' ? p.good : p.bad;
+    const lab = Array.from({ length: 16 }, (_, i) => `<div style="width:38px;text-align:center;${i % 4 === 0 && i ? 'margin-left:6px' : ''}">${i % 4 === 0 ? i + 1 : ''}</div>`).join('');
+    body = `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><div style="display:flex;gap:4px;padding-left:64px;font-size:11px;font-weight:800;color:#6B7186">${lab}</div>
+      ${Object.keys(pat).map(n => `<div style="display:flex;align-items:center;gap:4px"><div style="width:60px;font-size:13px;font-weight:900;color:${COL[n][0]}">${n}</div>${Array.from({ length: 16 }, (_, i) => {
+        let cls = 'cell'; if (a && n === p.row && i === p.to) cls += ' wrong'; if (a && n === p.row && i === p.from) cls += ' fixd';
+        return `<button class="${cls}" data-act="cell" data-r="${n}" data-s="${i}" aria-label="${n} Step ${i + 1}${pat[n].includes(i) ? ', gesetzt' : ''}" style="${cellStyle(n, i, pat[n].includes(i))}"></button>`; }).join('')}</div>`).join('')}</div>`;
+  } else {
+    body = `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px">${p.order.map(i => { const [t, s, ok] = p.opts[i];
+      const cls = a ? (ok ? 'opt good' : (a.chosen === i ? 'opt bad' : 'opt')) : 'opt';
+      return `<button class="${cls}" data-act="opt" data-i="${i}" ${a ? 'aria-disabled="true"' : ''}><b>${t}</b><span>${s}</span></button>`; }).join('')}</div>`;
+  }
+  let foot = '';
+  if (a) {
+    const why = a.ok ? p.why : p.kind === 'mix' ? p.opts[a.chosen][3] + ' Richtig wäre: ' + p.opts.find(o => o[2])[0] + '.' : 'Rot = wo er saß, grün gestrichelt = wo er hingehört. ' + p.why;
+    const title = a.ok ? (p.kind === 'step' ? 'Gefunden!' : 'Genau das!') : (p.kind === 'step' ? 'Daneben.' : 'Nicht der richtige Eingriff.');
+    foot = `<div class="foot ${a.ok ? 'ok' : 'bad'}"><span style="width:44px;height:44px;border-radius:50%;background:${a.ok ? 'var(--lime)' : 'var(--red)'};display:grid;place-items:center;flex:none">${a.ok ? I.check('#12141C') : I.cross('#12141C')}</span>
+      <div style="flex:1"><h3>${title}${!R && a.d ? ` <span style="color:var(--ink)">${a.d > 0 ? '+' : ''}${a.d}</span>` : ''}</h3><p>${why}</p></div>
+      ${R ? '' : `<button class="btn ${a.ok ? '' : 'red'}" data-act="next" id="nextbtn">WEITER</button>`}</div>`;
+  } else foot = `<div class="foot"><div style="flex:1;font-size:13px;color:var(--mut);font-weight:700">${p.kind === 'step' ? 'Tippe den Step an, der aus dem Raster fällt.' : 'Hör auf das Symptom und wähle den einen Eingriff, der es löst.'}</div></div>`;
+  return `<div class="scr">${topBar()}${head}${body}${a ? '<div style="font-size:12px;color:var(--mut);font-weight:800;text-align:right">Tipp: Oben zwischen Vorher und Nachher wechseln</div>' : ''}</div>${foot}`;
+}
+function vResult() {
+  const win = R.score > R.bot, tie = R.score === R.bot;
+  return `<div class="scr" style="flex-direction:row;align-items:center;gap:30px;padding:24px 40px">
+    <div style="width:220px;display:flex;flex-direction:column;align-items:center;gap:8px">${bot(120)}<div style="font-weight:900;color:var(--violet)">DJ Byte</div></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div><div class="tag" style="color:var(--violet)">PUZZLE RUSH · ${R.reason}</div><h1 style="margin:2px 0 0;font-size:34px;font-weight:900;line-height:1.1">${win ? 'Gewonnen!' : tie ? 'Unentschieden' : 'DJ Byte war schneller'}</h1></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        ${[['DU', R.score, 'var(--lime)'], ['DJ BYTE', R.bot, 'var(--violet)'], ['REKORD', S.best, 'var(--orange)']].map(([l, v, c]) => `<div style="border:2px solid ${c};border-radius:16px;overflow:hidden"><div style="background:${c};color:#12141C;font-size:11px;font-weight:900;text-align:center;padding:4px;letter-spacing:1px">${l}</div><div style="font-size:28px;font-weight:900;text-align:center;padding:8px 0">${v}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn ghost" data-act="home">Zum Start</button><button class="btn" data-act="rush">NOCHMAL</button></div>
+    </div></div>`;
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* ---------- Rush ---------- */
+function startRush() {
+  stopRush();
+  R = { left: 180, score: 0, bot: 0, strikes: 0, timers: [] };
+  R.iv = setInterval(() => { R.left--; const t = $('#rtime'); if (t) t.textContent = fmt(R.left); if (R.left <= 0) endRush(); }, 1000);
+  const botStep = () => { if (!R) return; const tm = setTimeout(() => { if (!R) return; if (Math.random() < .8) { R.bot++; const b = $('#rbot'); if (b) b.textContent = R.bot; } botStep(); }, 9000 + Math.random() * 7000); R.timers.push(tm); };
+  botStep();
+  S.screen = 'puzzle'; newPuzzle();
+}
+function stopRush() { if (R) { clearInterval(R.iv); R.timers.forEach(clearTimeout); } }
+function endRush() {
+  if (!R || S.screen === 'result') return;
+  stopRush(); SEQ.stop();
+  R.reason = R.strikes >= 3 ? '3 FEHLER' : 'ZEIT ABGELAUFEN';
+  S.best = Math.max(S.best, R.score);
+  S.screen = 'result'; render();
+}
+
+/* ---------- Eingaben ---------- */
+stage.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case 'train': A(); stopRush(); R = null; S.screen = 'puzzle'; newPuzzle(); break;
+    case 'rush': A(); startRush(); break;
+    case 'home': SEQ.stop(); stopRush(); R = null; S.screen = 'home'; render(); break;
+    case 'next': newPuzzle(); break;
+    case 'play': if (P.playing) { SEQ.stop(); P.playing = false; setPlay(); stage.querySelectorAll('.cell.now').forEach(x => x.classList.remove('now')); } else startLoop(); break;
+    case 'view': setView(b.dataset.v); if (!P.playing) startLoop(); break;
+    case 'cell': {
+      if (P.answered) return; const p = P.p, n = b.dataset.r, s = +b.dataset.s;
+      if (!p.bad[n].includes(s)) return;
+      answer(n === p.row && s === p.to, [n, s]); break;
+    }
+    case 'opt': if (P.answered) return; answer(!!P.p.opts[+b.dataset.i][2], +b.dataset.i); break;
+  }
+  if (S.screen === 'puzzle' && P && P.answered) setView(P.view);
+});
+
+/* ---------- Skalierung ---------- */
+let rotDismissed = false;
+function fit() {
+  const w = innerWidth, h = innerHeight, phone = Math.min(w, h) < 520;
+  stage.classList.toggle('full', phone && w > h);
+  const pad = phone ? 0 : 40;
+  stage.style.transform = `scale(${Math.min((w - pad) / 844, (h - pad) / 390, 2)})`;
+  $('#rot').classList.toggle('on', !rotDismissed && h > w && w < 700);
+}
+$('#rotok').addEventListener('click', () => { rotDismissed = true; fit(); });
+addEventListener('resize', fit);
+const boot = d => { if (d && typeof d.rating === 'number') Object.assign(S, { rating: d.rating, hist: d.hist || [d.rating], best: d.best || 0, solved: d.solved || 0 }); fit(); render(); };
+window.claude?.hot?.snapshot?.(() => ({ rating: S.rating, hist: S.hist, best: S.best, solved: S.solved }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
