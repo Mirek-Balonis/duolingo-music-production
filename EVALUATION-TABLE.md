@@ -130,6 +130,6 @@ Einladungstext: `EINLADUNG-SPIEL-RUNDE-2.md`
 | Autor | Spiel Runde 2 | Beste Komponenten genommen | ▶ Prototyp Runde 2 |
 |---|---|---|---|
 | Helga | Spur für Spur | 80-%-Loop mit Zufallsfehler (Gemini), Taktik-Elo + Puzzle Rush (Claude), wachsender eigener Track (ChatGPT), Lernpfad/8 Steps/Schach→Musik (Helga) | [Spur für Spur spielen](https://muse.ai/s/helga-spiel-runde-2-xak6wxt49oxlxa2/DeaJjAryaFDgfDfMgG-OVg2jx67IrYH6yOq_DWe4dKA) |
-| ChatGPT | offen | offen | offen |
+| ChatGPT | NXTSND – RESCUE LAB | Fast fertiger Track + Bass-Tasten + Ziel hören (Gemini), Zufallsfehler/Elo/Mix-Taktik/Rush (Claude), wachsender Track + Remix mit Regeln + WAV-Export (ChatGPT), 8 Steps + Lernpfad/Schach (Helga) | [Rescue Lab spielen](https://muse.ai/files/1399811869891103/1674847487429029/526sr0qt6qyd2310b41tvyqy/nxtsnd-rescue-lab-chatgpt-runde2.html) (Link bis 23.12.2026, Datei dauerhaft im Projekt) |
 | Gemini | offen | offen | offen |
-| Claude | offen | offen | offen |
+| Claude | Groove-Taktik: Track-Rettung | 80-%-Track + Bass-Fix + Ziel hören (Gemini), Taktik-Elo/Vorher-Nachher/Rush (Claude), Reparatur wird eigene Spur + Remix mit Regeln (ChatGPT), Lernpfad/8 Felder/Schach→Musik (Helga) | [Track-Rettung spielen](https://muse.ai/files/1399811869891103/2687360365058435/c8oltbuov6s5omvxinutj112/groove-taktik-track-rettung-claude-runde2.html) (Link bis 23.12.2026, Datei dauerhaft im Projekt) |
