@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Track-Doktor — Electronic Music Production Prototyp</title>
+  <style>
+    :root {
+      --bg: #111b21;
+      --surface: #17252d;
+      --surface-2: #1f323d;
+      --border: #2a404d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #58cc02;
+      --green-dark: #439e00;
+      --blue: #1cb0f6;
+      --blue-dark: #1284ba;
+      --gold: #ffc800;
+      --red: #ff4b4b;
+      --violet: #ce82ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Top HUD */
+    header {
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: #142027;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 280px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #233540;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 240ms ease;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sep { color: #3d5666; }
+    .gold { color: var(--gold); }
+    .blue { color: var(--blue); }
+    .red { color: var(--red); }
+    .green { color: var(--green); }
+
+    /* Main Landscape Split */
+    main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 33% 1fr;
+      gap: 14px;
+      padding: 12px 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* Left Coach Column */
+    .coach-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .coach-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #223542;
+      border: 2px solid var(--violet);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--violet);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .coach-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .coach-meta strong {
+      display: block;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .speech {
+      background: #1d2f3a;
+      border: 1px solid #2e4857;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: #eef4f8;
+    }
+
+    .speech.ok {
+      border-color: var(--green);
+      background: #172f1b;
+    }
+
+    .speech.err {
+      border-color: var(--red);
+      background: #301a1f;
+    }
+
+    .sub-hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .coach-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 13px;
+      transition: transform 90ms ease, filter 120ms ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #0b1804;
+      border-bottom: 4px solid var(--green-dark);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #041824;
+      border-bottom: 4px solid var(--blue-dark);
+    }
+
+    .btn-slate {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid #304957;
+      border-bottom: 4px solid #132027;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border-bottom: 4px solid #c93434;
+    }
+
+    /* Right Studio Stage */
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .stage-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .stage-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .stage-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* Stage 1: 16-Step Sequencer */
+    .step-numbers, .seq-row {
+      display: grid;
+      grid-template-columns: 54px repeat(16, 1fr);
+      gap: 5px;
+      align-items: center;
+    }
+
+    .step-num {
+      text-align: center;
+      font-size: 10.5px;
+      color: #647c8c;
+      font-weight: 700;
+    }
+
+    .step-num.downbeat { color: #cbd5e1; }
+    .step-num.now { color: var(--green); }
+
+    .track-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .step-btn {
+      min-height: 44px;
+      padding: 0;
+      border-radius: 8px;
+      background: #1c2d37;
+      border-bottom: 4px solid #121d24;
+      position: relative;
+    }
+
+    .step-btn.beat-start { background: #233744; }
+    .step-btn.locked { opacity: 0.72; cursor: default; }
+    .step-btn.active-k { background: var(--green); border-bottom-color: var(--green-dark); }
+    .step-btn.active-s { background: var(--blue); border-bottom-color: var(--blue-dark); }
+    .step-btn.active-h { background: var(--gold); border-bottom-color: #c79c00; }
+    .step-btn.playhead { outline: 2px solid #ffffff; outline-offset: -2px; }
+
+    /* Stage 2: Smart-Scale Bass Rescue */
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .bar-card {
+      background: #132028;
+      border: 2px solid #283e4b;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .bar-card.playing { border-color: var(--blue); }
+    .bar-card.broken { border-color: var(--red); background: #26181f; }
+    .bar-card.fixed { border-color: var(--green); background: #162a1c; }
+
+    .bar-note {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 6px 0 4px;
+    }
+
+    .note-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .note-btn {
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+
+    .note-btn small {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    /* Stage 3: Filter Drop Rescue */
+    .filter-box {
+      background: #0f1920;
+      border: 1px solid #273c49;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .filter-svg {
+      width: 100%;
+      height: 106px;
+      display: block;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .slider-card {
+      background: #132028;
+      border: 1px solid #283e4b;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    /* Portrait Hint Overlay */
+    .portrait-tip {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 20, 25, 0.96);
+      z-index: 50;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    @media (orientation: portrait) and (max-width: 640px) {
+      .portrait-tip.active { display: flex; }
+    }
+
+    /* Summary Card */
+    .summary {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .summary h2 { margin: 0; font-size: 22px; }
+    .summary-stats {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="portraitTip" class="portrait-tip active">
+    <h2 style="margin:0">Bitte Smartphone quer drehen</h2>
+    <p style="margin:0;color:#94a3b8;max-width:300px;font-size:14px">
+      Track-Doktor ist für das Breitbildformat optimiert, damit alle 16 Steps ohne Scrollen unter deine Daumen passen.
+    </p>
+    <button class="btn-green" onclick="document.getElementById('portraitTip').classList.remove('active')">
+      Trotzdem hier testen
+    </button>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="brand">Track-Doktor <span style="color:#94a3b8;font-weight:500">· Speed-Rescue</span></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div id="progressFill" class="progress-fill" style="width: 33%"></div></div>
+        <span id="stageCounter" class="mono" style="font-size:12px;color:#cbd5e1">1/3</span>
+      </div>
+      <div class="hud-stats mono">
+        <span class="gold" id="timerDisplay">00:00</span>
+        <span class="sep">·</span>
+        <span class="blue">ELO <span id="eloDisplay">720</span></span>
+        <span class="sep">·</span>
+        <span class="red" id="heartsDisplay">♥♥♥</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- Left Coach & Controls -->
+      <aside class="panel">
+        <div>
+          <div class="coach-head">
+            <div class="coach-avatar">L</div>
+            <div class="coach-meta">
+              <strong>Lily · Beat-Coach</strong>
+              <span id="missionTag">Rettung 1: Groove-Fix</span>
+            </div>
+          </div>
+          <div id="speechBox" class="speech">
+            Der Club-Loop läuft schon, aber die <strong>Snare auf Step 3</strong> zerstört den Bounce! Lösche Step 3 und setze die Snare auf <strong>Beat 2 (Step 5)</strong> und <strong>Beat 4 (Step 13)</strong>.
+          </div>
+          <div id="subHint" class="sub-hint">
+            Tipp: Starte erst „Loop Play“, dann hörst du sofort, wie der Beat beim Tippen einrastet.
+          </div>
+        </div>
+
+        <div class="coach-actions">
+          <div class="btn-row">
+            <button id="playBtn" class="btn-blue" onclick="togglePlay()">▶ Loop Play</button>
+            <button id="targetBtn" class="btn-slate" onclick="playTargetPreview()">🔊 Ziel hören</button>
+          </div>
+          <button id="checkBtn" class="btn-green" onclick="handleCheck()">✓ Lösung prüfen</button>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Studio Stage -->
+      <section class="panel">
+        <div class="stage-top">
+          <div>
+            <h1 id="stageTitle" class="stage-title">16-Step Groove-Reparatur</h1>
+            <p id="stageSub" class="stage-sub">Kick &amp; Hi-Hat stehen — nur die blaue Snare-Spur (S) muss auf den Backbeat.</p>
+          </div>
+          <span class="mono" style="font-size:12px;color:#94a3b8">124 BPM · F-Moll</span>
+        </div>
+
+        <div id="stageBody" class="stage-body"></div>
+
+        <div class="stage-foot mono">
+          <span id="footLeft">Beat 1 = Step 1 · Beat 2 = Step 5 · Beat 3 = Step 9 · Beat 4 = Step 13</span>
+          <span id="playheadInfo">Stopp</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- ZERO-DEPENDENCY WEB AUDIO CLUB ENGINE ---
+    let audioCtx = null;
+    let noiseBuffer = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const len = audioCtx.sampleRate * 0.5;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playKick(t) {
+      const ctx = ensureAudio();
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(44, t + 0.085);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.27);
+    }
+
+    function playSnare(t) {
+      const ctx = ensureAudio();
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.setValueAtTime(1850, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.55, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      src.start(t); src.stop(t + 0.16);
+
+      const body = ctx.createOscillator();
+      const bg = ctx.createGain();
+      body.type = 'triangle';
+      body.frequency.setValueAtTime(210, t);
+      body.frequency.exponentialRampToValueAtTime(115, t + 0.07);
+      bg.gain.setValueAtTime(0.42, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      body.connect(bg); bg.connect(ctx.destination);
+      body.start(t); body.stop(t + 0.11);
+    }
+
+    function playHat(t, open) {
+      const ctx = ensureAudio();
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.setValueAtTime(open ? 6400 : 8000, t);
+      const g = ctx.createGain();
+      const dur = open ? 0.13 : 0.04;
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(hp); hp.connect(g); g.connect(ctx.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+    }
+
+    function playBass(freq, t, dur, cutoffHz = 520, duck = false) {
+      const ctx = ensureAudio();
+      const osc = ctx.createOscillator();
+      const f = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(cutoffHz, t);
+      f.Q.setValueAtTime(3.2, t);
+      g.gain.setValueAtTime(duck ? 0.06 : 0.3, t);
+      if (duck) g.gain.linearRampToValueAtTime(0.32, t + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(f); f.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.03);
+    }
+
+    function playPad(freqs, t, dur, cutoffHz = 1800, duck = false) {
+      const ctx = ensureAudio();
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(cutoffHz, t);
+      f.Q.setValueAtTime(cutoffHz > 1200 ? 3.5 : 1.2, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(duck ? 0.03 : 0.14, t);
+      if (duck) g.gain.linearRampToValueAtTime(0.18, t + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      f.connect(g); g.connect(ctx.destination);
+      freqs.forEach(hz => {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(hz, t);
+        o.connect(f);
+        o.start(t); o.stop(t + dur + 0.03);
+      });
+    }
+
+    function playChime(ok) {
+      const ctx = ensureAudio();
+      const now = ctx.currentTime;
+      const notes = ok ? [523.25, 659.25, 783.99, 1046.5] : [220, 185];
+      notes.forEach((hz, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = ok ? 'triangle' : 'sawtooth';
+        o.frequency.setValueAtTime(hz, now + i * 0.075);
+        g.gain.setValueAtTime(0.16, now + i * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.25);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + i * 0.075); o.stop(now + i * 0.075 + 0.27);
+      });
+    }
+
+    // --- GAME STATE ---
+    const state = {
+      stage: 1, // 1: Groove, 2: Bass Clash, 3: Filter Drop, 4: Finished
+      isPlaying: false,
+      previewTarget: false,
+      step: -1,
+      elo: 720,
+      hearts: 3,
+      seconds: 0,
+      solvedCurrent: false,
+      // Stage 1
+      kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      snare: [0,0,1,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Bug: Step 3 instead of 5 & 13
+      hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      // Stage 2: 4-beat Bass notes (Beat 3 has dissonant F# = 92.5 Hz)
+      bassSlots: [
+        { label: 'F2', freq: 87.31, locked: true },
+        { label: 'G#2', freq: 103.83, locked: true },
+        { label: 'F#2', freq: 92.50, locked: false }, // Clash! Fix to C3 (130.81) or D#2 (77.78)
+        { label: 'F2', freq: 87.31, locked: true }
+      ],
+      // Stage 3: Filter Cutoff & Sidechain
+      cutoff: 260,
+      sidechain: false
+    };
+
+    const TARGET_SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+    const BASS_OPTIONS = [
+      { label: 'F#2', freq: 92.50, desc: 'Schräg (Clash)', valid: false },
+      { label: 'C3',  freq: 130.81, desc: 'Quinte (F-Moll)', valid: true },
+      { label: 'D#2', freq: 77.78,  desc: 'Septime (F-Moll)', valid: true },
+      { label: 'B2',  freq: 123.47, desc: 'Tritonus', valid: false }
+    ];
+
+    let transportTimer = null;
+    let clockTimer = null;
+
+    function startClock() {
+      if (clockTimer) return;
+      clockTimer = setInterval(() => {
+        if (state.stage <= 3) {
+          state.seconds++;
+          const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+          const s = String(state.seconds % 60).padStart(2, '0');
+          document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    function stopTransport() {
+      if (transportTimer) clearInterval(transportTimer);
+      transportTimer = null;
+      state.isPlaying = false;
+      state.previewTarget = false;
+      state.step = -1;
+      document.getElementById('playBtn').textContent = '▶ Loop Play';
+      document.getElementById('playBtn').className = 'btn-blue';
+      document.getElementById('playheadInfo').textContent = 'Stopp';
+      updateStepVisuals();
+    }
+
+    function startTransport(isTargetPreview = false) {
+      ensureAudio();
+      startClock();
+      if (transportTimer) clearInterval(transportTimer);
+
+      state.isPlaying = true;
+      state.previewTarget = isTargetPreview;
+      document.getElementById('playBtn').textContent = isTargetPreview ? '🔊 Ziel läuft…' : '■ Stop';
+      document.getElementById('playBtn').className = isTargetPreview ? 'btn-slate' : 'btn-red';
+
+      const stepDur = 60 / 124 / 4;
+      let stepIdx = 0;
+      let nextTime = audioCtx.currentTime + 0.04;
+      let previewStepsLeft = isTargetPreview ? 16 : Infinity;
+
+      transportTimer = setInterval(() => {
+        while (nextTime < audioCtx.currentTime + 0.1) {
+          const s = stepIdx;
+          const useTarget = state.previewTarget;
+
+          // Always play punchy 4-on-the-floor Club Kick & Hats
+          if (state.kick[s]) playKick(nextTime);
+          if (state.hat[s]) playHat(nextTime, s % 4 === 2);
+
+          // Snare
+          const snareGrid = (state.stage === 1 && !useTarget) ? state.snare : TARGET_SNARE;
+          if (snareGrid[s]) playSnare(nextTime);
+
+          // Stage-specific Bass & Synth layers
+          if (state.stage === 1) {
+            if (s % 4 === 2) playBass(s < 8 ? 87.31 : 77.78, nextTime, 0.2, 460, false);
+          } else if (state.stage === 2) {
+            const barIdx = Math.floor(s / 4);
+            if (s % 4 === 0) {
+              playPad([174.61, 207.65, 261.63], nextTime, stepDur * 3.8, 1250, true);
+            }
+            if (s % 4 === 0 || s % 4 === 2) {
+              const slot = state.bassSlots[barIdx];
+              const freq = (useTarget && barIdx === 2) ? 130.81 : slot.freq;
+              playBass(freq, nextTime, 0.21, 780, s % 4 === 0);
+            }
+          } else if (state.stage === 3) {
+            const cut = useTarget ? 2400 : state.cutoff;
+            const sc = useTarget ? true : state.sidechain;
+            if (s % 4 === 0) {
+              playPad([174.61, 207.65, 261.63, 349.23], nextTime, stepDur * 3.8, cut, sc);
+            }
+            if (s % 2 === 0) {
+              playBass(s < 8 ? 87.31 : 103.83, nextTime, 0.16, Math.max(300, cut * 0.85), sc && s % 4 === 0);
+            }
+          }
+
+          const delay = Math.max(0, (nextTime - audioCtx.currentTime) * 1000);
+          setTimeout(() => {
+            state.step = s;
+            document.getElementById('playheadInfo').textContent = `Step ${s + 1} / 16`;
+            updateStepVisuals();
+          }, delay);
+
+          nextTime += stepDur;
+          stepIdx = (stepIdx + 1) % 16;
+
+          if (useTarget) {
+            previewStepsLeft--;
+            if (previewStepsLeft <= 0) {
+              setTimeout(() => stopTransport(), delay + 140);
+              clearInterval(transportTimer);
+              transportTimer = null;
+              break;
+            }
+          }
+        }
+      }, 25);
+    }
+
+    function togglePlay() {
+      if (state.isPlaying) stopTransport();
+      else startTransport(false);
+    }
+
+    function playTargetPreview() {
+      startTransport(true);
+    }
+
+    function toggleSnare(idx) {
+      ensureAudio();
+      state.snare[idx] = state.snare[idx] ? 0 : 1;
+      if (state.snare[idx] && !state.isPlaying) playSnare(audioCtx.currentTime);
+      setSpeech('neutral');
+      renderStage();
+    }
+
+    function pickBassNote(optIdx) {
+      ensureAudio();
+      const opt = BASS_OPTIONS[optIdx];
+      state.bassSlots[2].label = opt.label;
+      state.bassSlots[2].freq = opt.freq;
+      if (!state.isPlaying) playBass(opt.freq, audioCtx.currentTime, 0.35, 780, false);
+      setSpeech('neutral');
+      renderStage();
+    }
+
+    function setCutoff(val) {
+      ensureAudio();
+      state.cutoff = Number(val);
+      document.getElementById('cutoffVal').textContent = `${state.cutoff} Hz`;
+      document.getElementById('filterPath').setAttribute('d', buildFilterPath(state.cutoff));
+    }
+
+    function toggleSidechain() {
+      ensureAudio();
+      state.sidechain = !state.sidechain;
+      renderStage();
+    }
+
+    function buildFilterPath(hz) {
+      const norm = (Math.log10(hz) - Math.log10(200)) / (Math.log10(3800) - Math.log10(200));
+      let d = '';
+      for (let i = 0; i <= 40; i++) {
+        const xN = i / 40;
+        const x = xN * 400;
+        const dist = xN - norm;
+        const peak = 22 * Math.exp(-Math.pow(dist / 0.08, 2));
+        const roll = dist > 0 ? Math.min(54, Math.pow(dist * 3.8, 1.7) * 34) : 0;
+        const y = Math.max(8, Math.min(98, 46 - peak + roll));
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      }
+      return d;
+    }
+
+    function setSpeech(type, customText) {
+      const box = document.getElementById('speechBox');
+      box.className = 'speech' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+      if (customText) box.innerHTML = customText;
+    }
+
+    function handleCheck() {
+      if (state.solvedCurrent) {
+        nextStage();
+        return;
+      }
+      ensureAudio();
+      let passed = false;
+      let okMsg = '';
+      let errMsg = '';
+
+      if (state.stage === 1) {
+        passed = state.snare.every((v, i) => v === TARGET_SNARE[i]);
+        okMsg = '<strong>Eingerastet!</strong> Genau so trägt der Backbeat den ganzen House-Groove. +15 ELO!';
+        errMsg = 'Noch schief: Lösche Step 3 auf der S-Spur und aktiviere genau <strong>Step 5</strong> und <strong>Step 13</strong>.';
+      } else if (state.stage === 2) {
+        const chosen = BASS_OPTIONS.find(o => o.label === state.bassSlots[2].label);
+        passed = Boolean(chosen && chosen.valid);
+        okMsg = `<strong>Sauber gerettet!</strong> ${state.bassSlots[2].label} passt perfekt in die F-Moll-Tonleiter. +20 ELO!`;
+        errMsg = 'Hör genau auf Takt 3: Diese Note reibt sich noch am F-Moll-Akkord. Probiere <strong>C3</strong> oder <strong>D#2</strong>.';
+      } else if (state.stage === 3) {
+        passed = state.cutoff >= 1600 && state.sidechain;
+        okMsg = '<strong>Club-Drop gezündet!</strong> Offener Filter + Sidechain-Pumping bringen sofort Druck. +25 ELO!';
+        errMsg = state.cutoff < 1600
+          ? 'Der Filter ist noch zu dumpf — ziehe den Cutoff über <strong>1600 Hz</strong>!'
+          : 'Fast fertig! Schalte jetzt noch <strong>Sidechain AN</strong>, damit der Synth zur Kick pumpt.';
+      }
+
+      if (passed) {
+        playChime(true);
+        state.solvedCurrent = true;
+        state.elo += state.stage === 1 ? 15 : state.stage === 2 ? 20 : 25;
+        document.getElementById('eloDisplay').textContent = state.elo;
+        setSpeech('ok', okMsg);
+        document.getElementById('checkBtn').textContent = state.stage < 3 ? '→ Nächste Rettung' : '★ Ergebnis ansehen';
+      } else {
+        playChime(false);
+        state.hearts = Math.max(1, state.hearts - 1);
+        document.getElementById('heartsDisplay').textContent = '♥'.repeat(state.hearts) + '♡'.repeat(3 - state.hearts);
+        setSpeech('err', errMsg);
+      }
+    }
+
+    function nextStage() {
+      state.solvedCurrent = false;
+      state.stage++;
+      if (state.stage > 3) stopTransport();
+      document.getElementById('checkBtn').textContent = '✓ Lösung prüfen';
+      renderStage();
+    }
+
+    function restartAll() {
+      stopTransport();
+      state.stage = 1;
+      state.elo = 720;
+      state.hearts = 3;
+      state.seconds = 0;
+      state.solvedCurrent = false;
+      state.snare = [0,0,1,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
+      state.bassSlots[2] = { label: 'F#2', freq: 92.50, locked: false };
+      state.cutoff = 260;
+      state.sidechain = false;
+      document.getElementById('eloDisplay').textContent = '720';
+      document.getElementById('heartsDisplay').textContent = '♥♥♥';
+      document.getElementById('timerDisplay').textContent = '00:00';
+      document.getElementById('checkBtn').textContent = '✓ Lösung prüfen';
+      document.getElementById('checkBtn').style.display = 'block';
+      renderStage();
+    }
+
+    function updateStepVisuals() {
+      if (state.stage === 1) {
+        document.querySelectorAll('[data-step]').forEach(el => {
+          el.classList.toggle('playhead', Number(el.dataset.step) === state.step);
+        });
+        document.querySelectorAll('[data-stepnum]').forEach(el => {
+          el.classList.toggle('now', Number(el.dataset.stepnum) === state.step);
+        });
+      } else if (state.stage === 2) {
+        const activeBar = state.step >= 0 ? Math.floor(state.step / 4) : -1;
+        document.querySelectorAll('[data-bar]').forEach(el => {
+          el.classList.toggle('playing', Number(el.dataset.bar) === activeBar);
+        });
+      }
+    }
+
+    function renderStage() {
+      const body = document.getElementById('stageBody');
+      const fill = document.getElementById('progressFill');
+      const counter = document.getElementById('stageCounter');
+      const missionTag = document.getElementById('missionTag');
+      const title = document.getElementById('stageTitle');
+      const sub = document.getElementById('stageSub');
+      const footLeft = document.getElementById('footLeft');
+
+      if (state.stage === 1) {
+        fill.style.width = '33%';
+        counter.textContent = '1/3';
+        missionTag.textContent = 'Rettung 1: Groove-Fix';
+        title.textContent = '16-Step Groove-Reparatur';
+        sub.textContent = 'Kick & Hi-Hat stehen — nur die blaue Snare-Spur (S) sitzt falsch.';
+        footLeft.textContent = 'Beat 1 = Step 1 · Beat 2 = Step 5 · Beat 3 = Step 9 · Beat 4 = Step 13';
+        if (!state.solvedCurrent) {
+          setSpeech('neutral', 'Der Club-Loop läuft schon, aber die <strong>Snare auf Step 3</strong> zerstört den Bounce! Lösche Step 3 und setze sie auf <strong>Step 5 &amp; 13</strong>.');
+        }
+
+        let html = '<div class="step-numbers"><div></div>';
+        for (let i = 0; i < 16; i++) {
+          html += `<div data-stepnum="${i}" class="step-num mono ${i % 4 === 0 ? 'downbeat' : ''}">${i + 1}</div>`;
+        }
+        html += '</div>';
+
+        const rows = [
+          { label: 'K Kick', data: state.kick, cls: 'active-k', editable: false },
+          { label: 'S Snare', data: state.snare, cls: 'active-s', editable: true },
+          { label: 'H Hat', data: state.hat, cls: 'active-h', editable: false }
+        ];
+
+        rows.forEach(r => {
+          html += `<div class="seq-row"><div class="track-lbl">${r.label}</div>`;
+          r.data.forEach((v, i) => {
+            const c = [
+              'step-btn',
+              i % 4 === 0 ? 'beat-start' : '',
+              v ? r.cls : '',
+              r.editable ? '' : 'locked',
+              state.step === i ? 'playhead' : ''
+            ].join(' ');
+            html += `<button data-step="${i}" class="${c}" ${r.editable ? `onclick="toggleSnare(${i})"` : 'disabled'}></button>`;
+          });
+          html += '</div>';
+        });
+        body.innerHTML = html;
+      } else if (state.stage === 2) {
+        fill.style.width = '66%';
+        counter.textContent = '2/3';
+        missionTag.textContent = 'Rettung 2: Bass-Clash';
+        title.textContent = 'Smart-Scale Bass-Reparatur (F-Moll)';
+        sub.textContent = 'Beat 3 spielt eine schräge Note außerhalb der Tonleiter — wähle eine harmonische Bass-Note.';
+        footLeft.textContent = 'Kein Piano-Roll-Suchen: 4 klare Daumen-Optionen direkt im laufenden Loop';
+        if (!state.solvedCurrent) {
+          setSpeech('neutral', 'Hör auf <strong>Beat 3</strong>: Das <strong>F#2</strong> beißt sich fies mit dem F-Moll-Pad! Tausche nur Beat 3 gegen einen sauberen Ton aus.');
+        }
+
+        const currentChosen = BASS_OPTIONS.find(o => o.label === state.bassSlots[2].label);
+        const isFixed = Boolean(currentChosen && currentChosen.valid);
+
+        let html = '<div class="bars-grid">';
+        state.bassSlots.forEach((slot, idx) => {
+          const statusClass = idx === 2 ? (isFixed ? 'fixed' : 'broken') : '';
+          html += `
+            <div data-bar="${idx}" class="bar-card ${statusClass}">
+              <div class="mono" style="font-size:11px;color:#94a3b8">Beat ${idx + 1}</div>
+              <div class="bar-note mono">${slot.label}</div>
+              <div style="font-size:11px;color:${idx === 2 ? (isFixed ? '#58cc02' : '#ff4b4b') : '#647c8c'}">
+                ${idx === 2 ? (isFixed ? 'Harmonisch!' : 'Clash-Alarm!') : 'Fixiert'}
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+
+        html += '<div class="note-picker">';
+        BASS_OPTIONS.forEach((opt, i) => {
+          const active = state.bassSlots[2].label === opt.label;
+          html += `
+            <button class="note-btn ${active ? 'btn-blue' : 'btn-slate'}" onclick="pickBassNote(${i})">
+              <span class="mono">${opt.label}</span>
+              <small>${opt.desc}</small>
+            </button>`;
+        });
+        html += '</div>';
+        body.innerHTML = html;
+      } else if (state.stage === 3) {
+        fill.style.width = '95%';
+        counter.textContent = '3/3';
+        missionTag.textContent = 'Rettung 3: Drop-Finale';
+        title.textContent = 'Zünde den Club-Drop (Filter & Sidechain)';
+        sub.textContent = 'Der Synth steckt hinter einem geschlossenen Filter fest. Öffne Cutoff über 1600 Hz und aktiviere Sidechain!';
+        footLeft.textContent = 'Echtzeit-Lowpass-Filter + rhythmische Sidechain-Kompression zur Kick';
+        if (!state.solvedCurrent) {
+          setSpeech('neutral', 'Finale! Der Drop klingt noch wie hinter einer Wand. Ziehe den <strong>Cutoff-Filter auf</strong> (&gt; 1600 Hz) und schalte <strong>Sidechain</strong> ein.');
+        }
+
+        body.innerHTML = `
+          <div class="filter-box">
+            <svg class="filter-svg" viewBox="0 0 400 106">
+              <line x1="0" y1="53" x2="400" y2="53" stroke="#1e313d" stroke-width="1" />
+              <path d="${buildFilterPath(2400)}" fill="none" stroke="#ffc800" stroke-width="2" stroke-dasharray="6 6" opacity="0.65" />
+              <path id="filterPath" d="${buildFilterPath(state.cutoff)}" fill="none" stroke="#1cb0f6" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="controls-row">
+            <div class="slider-card">
+              <div class="slider-label">
+                <span>Low-Pass Filter Cutoff</span>
+                <span id="cutoffVal" class="mono blue">${state.cutoff} Hz</span>
+              </div>
+              <input type="range" min="200" max="3600" step="20" value="${state.cutoff}" oninput="setCutoff(this.value)" />
+            </div>
+            <button class="${state.sidechain ? 'btn-green' : 'btn-slate'}" style="height:64px" onclick="toggleSidechain()">
+              Sidechain: ${state.sidechain ? 'AN (Pumpt!)' : 'AUS'}
+            </button>
+          </div>`;
+      } else {
+        fill.style.width = '100%';
+        counter.textContent = '3/3';
+        missionTag.textContent = 'Track gerettet!';
+        title.textContent = 'Speed-Rescue abgeschlossen';
+        sub.textContent = 'Alle drei Produktionsfehler im laufenden Track behoben.';
+        footLeft.textContent = 'Nächster Schritt im echten Produkt: Speed-Rescue-Duell gegen echte Spieler';
+        setSpeech('ok', '<strong>Stark produziert!</strong> Kein Rätselraten, sondern 3 objektiv hörbare Fixes unter Zeitdruck. Genau so fühlt sich echtes Producer-Elo an.');
+        document.getElementById('checkBtn').style.display = 'none';
+
+        const speedBonus = Math.max(5, 30 - Math.floor(state.seconds / 4));
+        body.innerHTML = `
+          <div class="summary">
+            <h2>Track-Doktor Rang erreicht</h2>
+            <div class="summary-stats mono">
+              <span class="blue">ELO ${state.elo + speedBonus} (+${state.elo - 720 + speedBonus})</span>
+              <span class="gold">Zeit ${document.getElementById('timerDisplay').textContent}</span>
+              <span class="green">Speed-Bonus +${speedBonus}</span>
+            </div>
+            <p style="margin:4px 0 8px;color:#94a3b8;font-size:13px;max-width:440px">
+              Du hast Groove-Timing, Harmonielehre und Filter-Energie direkt am klingenden Track repariert — ohne leeres Raster und ohne willkürliche Bot-Wertung.
+            </p>
+            <button class="btn-green" onclick="restartAll()">↻ Speed-Run wiederholen</button>
+          </div>`;
+      }
+    }
+
+    renderStage();
+  </script>
+</body>
+</html>
